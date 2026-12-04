@@ -3,10 +3,14 @@
 import secrets
 from collections import deque
 from dataclasses import dataclass, field
-from time import monotonic
+from time import monotonic_ns
 from uuid import UUID, uuid4
 
 from ..contracts import AssessmentError, DecisionRecord, SimulationRecord
+
+SECOND_NS = 1_000_000_000
+RATE_WINDOW_NS = 60 * SECOND_NS
+RETENTION_NS = 1800 * SECOND_NS
 
 type Record = DecisionRecord | SimulationRecord
 
@@ -51,7 +55,7 @@ class Problem(Exception):
 @dataclass
 class Replay:
     signature: bytes
-    created: float = field(default_factory=monotonic)
+    created_ns: int = field(default_factory=lambda: monotonic_ns())
     result: UUID | None = None
     error: tuple[int, AssessmentError] | None = None
 
@@ -59,11 +63,11 @@ class Replay:
 @dataclass
 class Session:
     csrf: str = field(default_factory=lambda: secrets.token_urlsafe(32))
-    last: float = field(default_factory=monotonic)
+    last_ns: int = field(default_factory=lambda: monotonic_ns())
     records: dict[UUID, Record] = field(default_factory=dict)
     keys: dict[tuple[str, UUID], Replay] = field(default_factory=dict)
-    reads: deque[float] = field(default_factory=deque)
-    writes: deque[float] = field(default_factory=deque)
+    reads: deque[int] = field(default_factory=deque)
+    writes: deque[int] = field(default_factory=deque)
     observations: dict[str, object] = field(default_factory=dict)
     active: int = 0
 
@@ -73,9 +77,9 @@ class Session:
         self.records[rid(record)] = record
 
 
-def limit(queue: deque[float], cap: int) -> None:
-    now = monotonic()
-    while queue and now - queue[0] >= 60:
+def limit(queue: deque[int], cap: int) -> None:
+    now = monotonic_ns()
+    while queue and now - queue[0] >= RATE_WINDOW_NS:
         queue.popleft()
     if len(queue) >= cap:
         raise Problem(429)
@@ -85,15 +89,15 @@ def limit(queue: deque[float], cap: int) -> None:
 class Store:
     def __init__(self) -> None:
         self.sessions: dict[str, Session] = {}
-        self.health: deque[float] = deque()
-        self.live: deque[float] = deque()
+        self.health: deque[int] = deque()
+        self.live: deque[int] = deque()
         self.live_active = False
         self.requests = 0
 
     def session(self, key: str | None, create: bool) -> tuple[str, Session]:
-        now = monotonic()
+        now = monotonic_ns()
         for k, s in list(self.sessions.items()):
-            if not s.active and now - s.last >= 1800:
+            if not s.active and now - s.last_ns >= RETENTION_NS:
                 del self.sessions[k]
         if key is None or key not in self.sessions:
             if not create:
@@ -102,12 +106,12 @@ class Store:
                 idle = [k for k, s in self.sessions.items() if not s.active]
                 if not idle:
                     raise Problem(429)
-                del self.sessions[min(idle, key=lambda k: self.sessions[k].last)]
+                del self.sessions[min(idle, key=lambda k: self.sessions[k].last_ns)]
             key = secrets.token_urlsafe(32)
             self.sessions[key] = Session()
         s = self.sessions[key]
-        s.last = now
+        s.last_ns = now
         for replay_key, entry in list(s.keys.items()):
-            if now - entry.created >= 1800 and (entry.result or entry.error):
+            if now - entry.created_ns >= RETENTION_NS and (entry.result or entry.error):
                 del s.keys[replay_key]
         return key, s

@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1120 216" role="img" aria-labelledby="title desc">
+  <title id="title">AutoSense AI — Making sense of automation.</title>
+  <desc id="desc">Responsible Automation &amp; Decision Intelligence. Two signals converge beside the AutoSense mark.</desc>
+  <rect width="1120" height="216" rx="16" fill="#112a24"/>
+  <g transform="translate(42 54) scale(1.65)">
+    <rect width="40" height="40" rx="11" fill="#155e50"/>
+    <path d="M6 27 17 9h6L12 27zm11 0 8-13 9 13h-7l-3-5-3 5z" fill="#d3f2d6"/>
+  </g>
+  <g font-family="Segoe UI,Arial,sans-serif">
+    <text x="134" y="89" font-size="48" font-weight="650" fill="#f1f7f3">AutoSense AI</text>
+    <text x="136" y="126" font-size="25" fill="#d3f2d6">Making sense of automation.</text>
+    <text x="44" y="178" font-size="17" letter-spacing="1" fill="#b2cec4">Responsible Automation &amp; Decision Intelligence</text>
+  </g>
+  <g fill="none" stroke-linecap="round">
+    <path d="M680 48 C795 48 801 153 890 108 S1010 51 1084 77 M680 65 C792 65 800 148 890 108 S1014 60 1084 84 M680 82 C784 82 800 140 890 108 S1019 70 1084 91" stroke="#69ac95" stroke-width="2"/>
+    <path d="M680 170 H752 L807 115 H851 L890 108 H1084 M680 185 H760 L817 128 H859 L890 108" stroke="#a7d6b1" stroke-width="2"/>
+    <circle cx="890" cy="108" r="8" fill="#112a24" stroke="#e0f8d7" stroke-width="3"/>
+  </g>
+</svg>

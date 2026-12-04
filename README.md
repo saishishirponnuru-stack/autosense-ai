@@ -1,9 +1,18 @@
-# AutoSense AI
-**Making sense of automation.**
+<p align="center"><img src="docs/assets/autosense-banner.svg" width="100%" alt="AutoSense AI. Making sense of automation. Responsible Automation &amp; Decision Intelligence."></p>
 
-An AI can prepare a refund recommendation. That does not give it authority to release funds. AutoSense AI makes this distinction visible for the **SelfAttention Prompt Automation Challenge**: Gemini assesses feasibility, while deterministic rules evaluate risk, oversight and the permitted scope of a synthetic workflow.
+[![Foundation checks](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml) [![Python 3.12](https://img.shields.io/badge/Python-3.12-155e50)](pyproject.toml) [![Gemini via LangChain](https://img.shields.io/badge/Gemini-LangChain-155e50)](src/autosense/gemini.py) [![Core statement coverage 96.00 percent](https://img.shields.io/badge/core%20coverage-96.00%25-155e50)](#engineering-quality)
 
-## Run all three challenge tasks
+An AI can draft a refund recommendation. **Who gets to release the money?** AutoSense AI answers those questions separately: Gemini assesses feasibility; a deterministic policy engine identifies the risks, safeguards and human reviewer for each workflow.
+
+[Quick start](#quick-start) · [Challenge answers](#challenge-answers) · [Scenario Lab](#scenario-lab) · [Verified examples](examples/README.md) · [Demonstration](#demonstration)
+
+<details><summary>Preview the local application</summary>
+
+![Overview with Commerce, Healthcare and Quantum workflows](docs/assets/overview-light.png)
+
+</details>
+
+## Quick start
 
 **Python 3.12.x.** From the repository root, run `python -m venv .venv`. Activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in a Linux shell. Using that interpreter:
 
@@ -16,7 +25,7 @@ python main.py --verify
 
 No browser or API key is needed. **Offline** runs use labeled packaged examples, not newly generated answers. Each run creates `outputs/runs/<run-uuid>/` with a manifest and a JSON, Markdown and plain-text report for each successful task. The CLI prints the run ID. `--verify` checks the newest run; use `--verify --run-id UUID` to select one. Partial runs remain inspectable but do not verify as complete. Outside the checkout, use `python -m autosense` in place of `python main.py`. No arguments prints help without starting generation.
 
-### Find a challenge answer
+## Challenge answers
 
 | Official question | Command and contract | What to inspect |
 |---|---|---|
@@ -29,6 +38,16 @@ The shortest code path for all three: [root entry point](main.py) → [shared se
 ### Genuine live execution
 
 Set `GOOGLE_API_KEY` or `GEMINI_API_KEY` **privately in the process environment** and run `python main.py --all --live`. To request just one task, replace `--all` with `--task 1`, `2` or `3`. The tested default is `gemini-3.6-flash`; access and charges depend on your provider account. For local source/editable installs, [.env.example](.env.example) documents optional settings. A configuration, provider or validation failure is reported, never replaced by an offline success.
+
+<details><summary>Inspect the commerce report and matched quantum comparisons</summary>
+
+**Commerce:** the recommendation and the financial approver appear together.
+![Completed Commerce assessment](docs/assets/commerce-report.png)
+
+**Quantum:** compare both methods on the same axis within each tier.
+![Matched AI and quantum findings for fulfillment slots](docs/assets/quantum-comparison.jpg)
+
+</details>
 
 ## How decisions are made
 
@@ -59,23 +78,41 @@ python -m autosense.web
 
 Open [127.0.0.1:8765](http://127.0.0.1:8765/). If it is occupied, reuse an existing AutoSense instance or set `AUTOSENSE_PORT` to an unused port before launching. The optional FastAPI/Jinja app has four destinations: Overview, Assessment Studio, Scenario Lab and Diagnostics.
 
-![AutoSense AI overview with entry points for the three challenge workflows](docs/assets/overview-light.png)
+## Scenario Lab
 
 **Try the duplicate-refund case:** In Studio choose Commerce → Offline example → Run assessment. Open **Simulate safeguards** and enable **Idempotency**. Duplicate-payment exposure moves from *open* to *reduced*. Approval remains mandatory: detecting a repeated event and authorizing a transfer are different jobs.
 
 ![Scenario Lab showing reduced duplicate-payment exposure while financial approval remains required](docs/assets/lab-comparison.png)
 
-## Evidence, testing and limits
+## Execution modes and verification
 
-The [example collection](examples/README.md) contains a complete offline suite, authentic live evidence from **separate executions**, and a replayable policy-only comparison. [Recording script and submission descriptions](docs/release/DEMONSTRATION.md). See the [completed assessment view](docs/assets/commerce-report.png).
+- **Live Gemini** — an explicit provider request; the record preserves the model, prompt, observed attempts and available token counts.
+- **Offline example** — a packaged fixture validated by the same local services. No provider call.
+- **Policy-only simulation** — recompute a counterfactual, without changing the assessment or contacting Gemini.
+
+The [example collection](examples/README.md) contains a complete offline suite, authentic live evidence from **separate executions**, and a replayable policy-only comparison.
+
+## Engineering quality
 
 ```sh
 python -m pip install --require-hashes -r requirements/dev.lock
 python -m pytest -q --cov
 ```
 
-The Phase 6 candidate passed **157 offline tests** on Windows and Ubuntu under WSL2. Measured Windows coverage: **94.10% statements, 86.58% branches, 96.00% core statements**. The [CI definition](.github/workflows/checks.yml) targets Windows and Ubuntu; local results are not a hosted Actions result.
+The release regression on Windows passed **159 offline tests** (one opt-in live test deselected). Measured statement coverage: **94.11% overall**, **96.00% core**; branch coverage: **86.58%**. The [actual hosted checks](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml) report Windows and Ubuntu results separately.
 
-**Trust boundary:** Closed synthetic inputs, server-side credentials, bounded provider attempts, strict validation, scoped sessions and deterministic policy keep generated recommendations separate from authorization. No real payments, patient care or external actions are performed. References are checked against a curated registry, not independently proven for every generated claim. Verification checks consistency and replays policy; it is not a signature, a scientific benchmark or clinical approval.
+## Project structure
 
-**Repository map:** [src/autosense](src/autosense/) contains the generation, validation, policy and reporting code; [data](src/autosense/data/) contains packaged scenarios, evidence and fixtures; [web](src/autosense/web/) is optional. [Tests](tests/) and [hash-pinned locks](requirements/) are directly accessible. No ZIP extraction is required.
+[src/autosense](src/autosense/) contains the generation, validation, policy and reporting code; [data](src/autosense/data/) contains packaged scenarios, evidence and fixtures; [web](src/autosense/web/) is optional. [Tests](tests/) and [hash-pinned locks](requirements/) are directly accessible. No ZIP extraction is required.
+
+## Security and limitations
+
+Closed synthetic inputs, server-side credentials, bounded provider attempts, strict validation, scoped sessions and deterministic policy keep generated recommendations separate from authorization. No real payments, patient care or external actions are performed. References are checked against a curated registry, not independently proven for every generated claim. Verification checks consistency and replays policy; it is not a signature, a scientific benchmark or clinical approval.
+
+## Demonstration
+
+Follow the [timed demonstration and narration guide](docs/release/DEMONSTRATION.md). Start with an offline assessment, toggle idempotency, then inspect the [genuine saved quantum receipt](examples/outputs/runs/8bdb4465-5db2-4e04-88c1-a083995705e4/task-3-quantum.txt). The saved receipt was not generated during the walkthrough.
+
+## Developer
+
+Built for the SelfAttention Prompt Automation Challenge by [@saishishirponnuru-stack](https://github.com/saishishirponnuru-stack).

@@ -200,17 +200,17 @@ def test_live_admission_idempotency_and_passive_diagnostics(monkeypatch):
 
 
 def test_bounded_session_and_record_lifetimes(monkeypatch):
-    now = 10000.0
+    now = 10_000_000_000_000
     import autosense.web.session as module
 
-    monkeypatch.setattr(module, "monotonic", lambda: now)
+    monkeypatch.setattr(module, "monotonic_ns", lambda: now)
     store = Store()
     key, s = store.session(None, True)
     s.active = 1
     for _ in range(19):
         store.session(None, True)
     assert len(store.sessions) == 16 and key in store.sessions
-    now += 1801
+    now += 1_801_000_000_000
     s.active = 0
     with pytest.raises(Problem):
         store.session(key, False)
@@ -291,11 +291,12 @@ def test_stream_limits_and_safe_form_recovery(monkeypatch):
     asyncio.run(exercise())
 
 
-def test_rate_and_replay_windows(monkeypatch):
+@pytest.mark.parametrize("start_ns", [0, 278_343_000_000, 278_343_000_001])
+def test_rate_and_replay_windows(monkeypatch, start_ns):
     import autosense.web.session as module
 
-    now = module.monotonic()
-    monkeypatch.setattr(module, "monotonic", lambda: now)
+    now = start_ns
+    monkeypatch.setattr(module, "monotonic_ns", lambda: now)
     store = Store()
     key, s = store.session(None, True)
     for _ in range(6):
@@ -303,14 +304,18 @@ def test_rate_and_replay_windows(monkeypatch):
     with pytest.raises(Problem) as failure:
         module.limit(store.live, 6)
     assert failure.value.status == 429
-    now += 60
+    now += 59_999_999_999
+    with pytest.raises(Problem) as failure:
+        module.limit(store.live, 6)
+    assert failure.value.status == 429
+    now += 1
     module.limit(store.live, 6)
     assert len(store.live) == 1
     store.session(key, False)
     done, pending = ("assessment", uuid4()), ("simulation", uuid4())
-    s.keys[done] = module.Replay(b"done", created=now, result=uuid4())
-    s.keys[pending] = module.Replay(b"pending", created=now)
-    now += 1799
+    s.keys[done] = module.Replay(b"done", created_ns=now, result=uuid4())
+    s.keys[pending] = module.Replay(b"pending", created_ns=now)
+    now += 1_799_999_999_999
     store.session(key, False)
     assert done in s.keys
     now += 1

@@ -1,6 +1,6 @@
 # Record the challenge demonstration
 
-**Target:** about 2 minutes 45 seconds. This is an editorial choice, not a confirmed competition time limit. Use the light theme for legibility, capture **only the app viewport**, and narrate in your own voice. The UI walkthrough is offline. The saved quantum receipt is real live evidence from an earlier call, not a call made during recording.
+**Target:** about 2 minutes 45 seconds. This is an editorial choice, not a confirmed competition time limit. Use the light theme for legibility, capture **only the app viewport**, and use your own narration or the prepared synthetic-voice edition. The UI walkthrough is offline. The saved quantum receipt is real live evidence from an earlier call, not a call made during recording.
 
 For the prepared workspace open [the release candidate](http://127.0.0.1:8768/). For a fresh install follow the [README](../../README.md) and launch `python -m autosense.web` (default port 8765). Use a desktop viewport around 1280 × 960 captured pixels or larger; keep the policy outcome and first hazard visible together during the toggle. A new browser session gives a clean Overview. Do not open environment files, shells containing keys, browser profiles, notifications or an account dashboard on camera.
 
@@ -32,7 +32,7 @@ For the prepared workspace open [the release candidate](http://127.0.0.1:8768/).
 
 **2:38–end · Return to Overview.**
 
-“The CLI runs all three tasks without the web app. The release has 157 passing offline tests, and I tested installation on Windows and Ubuntu under WSL. Gemini explains what might be feasible. Deterministic policy explains what the rules allow and why. A recommendation is not an authorization.”
+“The CLI runs all three tasks without the web app. The release has 159 passing offline tests, and I tested installation on Windows and Ubuntu under WSL. Gemini explains what might be feasible. Deterministic policy explains what the rules allow and why. A recommendation is not an authorization.”
 
 ## Submission description
 
@@ -40,4 +40,21 @@ For the prepared workspace open [the release candidate](http://127.0.0.1:8768/).
 
 **Short:** AutoSense AI combines Gemini/LangChain assessments with deterministic risk policy for commerce, healthcare and quantum comparisons. Its simulator shows why reducing risk does not grant authority.
 
-**Before upload:** review the actual recording, particularly clinical wording, source labels, report counts and any visible personal information. Add your own narration if desired. Do not call the recording a new Gemini run. Copy the actual viewable YouTube URL after upload; there is no placeholder URL to submit.
+**Before upload:** review the actual recording, particularly clinical wording, source labels, report counts and any visible personal information. Review the synthetic narration or replace it with your own if desired. Do not call the recording a new Gemini run. Copy the actual viewable YouTube URL after upload; there is no placeholder URL to submit.
+
+## YouTube upload package
+
+**Title:** AutoSense AI | When automation reduces risk but cannot grant approval
+
+**Description:** Can AI prepare a refund without being allowed to release the money? This walkthrough of AutoSense AI shows the three SelfAttention challenge tasks, structured Gemini/LangChain analysis, and the independent policy decisions behind each recommendation. The app interactions use offline examples. The final quantum report is previously generated live evidence. The narrated edition uses a stock synthetic US English male voice ([Piper, Bryce medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/bryce/medium/MODEL_CARD)), not the developer's voice. [Explore the code and reproduce the examples](https://github.com/saishishirponnuru-stack/autosense-ai).
+
+**Chapters:**
+- 0:00 Feasibility versus authority
+- 0:10 Commerce: prepare, do not release
+- 0:38 Healthcare: support with independent review
+- 1:03 Quantum: fifteen matched pairs
+- 1:28 Scenario Lab: reduce exposure, retain approval
+- 2:11 Diagnostics and saved live evidence
+- 2:38 What the policy explains
+
+**Upload:** Select the local narrated MP4 in YouTube Studio, use the title and description above, and import the **narrated** English SRT (its timings match the spoken segments). Check the refund transition near 1:45 and the live provenance scene near 2:28 in preview. Confirm visibility and signed-out access before using the real watch URL. The source capture and its original captions remain separate.
