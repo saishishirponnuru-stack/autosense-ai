@@ -9,6 +9,7 @@ import re
 import secrets
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
+from http import HTTPStatus
 from time import monotonic
 
 import httpx
@@ -56,9 +57,9 @@ def _retry_delay(header: str | None) -> float | None:
 
 def _http_error(response: httpx.Response) -> AutoSenseError:
     status = response.status_code
-    if status in (401, 403):
+    if status in (HTTPStatus.UNAUTHORIZED, HTTPStatus.FORBIDDEN):
         return ProviderAuth()
-    if status == 429:
+    if status == HTTPStatus.TOO_MANY_REQUESTS:
         delay = _retry_delay(response.headers.get("retry-after"))
         details = response.text.casefold()
         if (
@@ -73,21 +74,30 @@ def _http_error(response: httpx.Response) -> AutoSenseError:
             error.retry_after = delay
             return error
         return ProviderQuota()  # ambiguous quota; do not retry
-    if status in (500, 502, 503, 504):
+    if status in (
+        HTTPStatus.INTERNAL_SERVER_ERROR,
+        HTTPStatus.BAD_GATEWAY,
+        HTTPStatus.SERVICE_UNAVAILABLE,
+        HTTPStatus.GATEWAY_TIMEOUT,
+    ):
         transient = ProviderUnavailable()
         transient.retry_after = _retry_delay(response.headers.get("retry-after"))
         return transient
-    if status == 408:
+    if status == HTTPStatus.REQUEST_TIMEOUT:
         return ProviderTimeout()
     if (
-        status == 400
+        status == HTTPStatus.BAD_REQUEST
         and "too many states for serving" in response.text.casefold()
         and "invalid_argument" in response.text.casefold()
     ):
         return ProviderSchema()
-    if status == 400 and "api_key_invalid" in response.text.casefold():
+    if status == HTTPStatus.BAD_REQUEST and "api_key_invalid" in response.text.casefold():
         return ProviderAuth()
-    return ProviderModel() if status in (400, 404) else AutoSenseError()
+    return (
+        ProviderModel()
+        if status in (HTTPStatus.BAD_REQUEST, HTTPStatus.NOT_FOUND)
+        else AutoSenseError()
+    )
 
 
 class GenerationTransport(httpx.AsyncBaseTransport):

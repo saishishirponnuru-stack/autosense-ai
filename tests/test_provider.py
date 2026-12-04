@@ -3,6 +3,7 @@
 import asyncio
 import json
 import sys
+from http import HTTPStatus
 from uuid import uuid4
 
 import httpx
@@ -54,7 +55,7 @@ def test_schema_state_rejection_does_not_expose_provider_message():
 
     raw = uuid4().hex
     response = httpx.Response(
-        400,
+        HTTPStatus.BAD_REQUEST,
         json={
             "error": {
                 "status": "INVALID_ARGUMENT",
@@ -73,7 +74,7 @@ def test_quantum_wire_validation_keeps_exact_count():
     del draft["high"]["comparisons"]["scale"]
 
     def respond(request):
-        return httpx.Response(200, json=reply(json.dumps(draft)))
+        return httpx.Response(HTTPStatus.OK, json=reply(json.dumps(draft)))
 
     observed = Observation()
     provider = GeminiProvider(httpx.MockTransport(respond))
@@ -100,14 +101,14 @@ def test_prompt_roles_and_trust():
     ("sequence", "error_type", "expected"),
     [
         (["ok"], None, 1),
-        ([503, "ok"], None, 2),
-        ([401], ProviderAuth, 1),
-        ([404], ProviderModel, 1),
+        ([HTTPStatus.SERVICE_UNAVAILABLE, "ok"], None, 2),
+        ([HTTPStatus.UNAUTHORIZED], ProviderAuth, 1),
+        ([HTTPStatus.NOT_FOUND], ProviderModel, 1),
         (["quota"], ProviderQuota, 1),
         (["rate", "ok"], None, 2),
         (["rate", "rate"], ProviderRate, 2),
         (["long-wait"], ProviderRate, 1),
-        ([503, 503], ProviderUnavailable, 2),
+        ([HTTPStatus.SERVICE_UNAVAILABLE, HTTPStatus.SERVICE_UNAVAILABLE], ProviderUnavailable, 2),
         (["timeout", "timeout"], ProviderTimeout, 2),
         (["invalid"], SchemaError, 1),
         (["broken-json"], SchemaError, 1),
@@ -135,16 +136,18 @@ def test_transport(sequence, error_type, expected):
             raise httpx.ReadTimeout("simulated")
         if event in ("rate", "long-wait"):
             return httpx.Response(
-                429,
+                HTTPStatus.TOO_MANY_REQUESTS,
                 headers={"Retry-After": "90" if event == "long-wait" else "0"},
                 json={"error": {"status": "RESOURCE_EXHAUSTED"}},
             )
         if event == "quota":
-            return httpx.Response(429, json={"error": {"message": "daily limit"}})
+            return httpx.Response(
+                HTTPStatus.TOO_MANY_REQUESTS, json={"error": {"message": "daily limit"}}
+            )
         if event == "broken-json":
-            return httpx.Response(200, content=b"{")
+            return httpx.Response(HTTPStatus.OK, content=b"{")
         if event == "oversize":
-            return httpx.Response(200, content=b"x" * 262145)
+            return httpx.Response(HTTPStatus.OK, content=b"x" * 262145)
         if isinstance(event, int):
             return httpx.Response(event, json={"error": {"code": event}})
         responses = {
@@ -153,7 +156,7 @@ def test_transport(sequence, error_type, expected):
             "blocked": reply(finish="SAFETY"),
             "partial-usage": reply(usage={"promptTokenCount": 4}),
         }
-        return httpx.Response(200, json=responses.get(event, reply()))
+        return httpx.Response(HTTPStatus.OK, json=responses.get(event, reply()))
 
     provider = GeminiProvider(httpx.MockTransport(handler))
     invocation = provider.generate(resolve("refund-exception"), settings, observed)
@@ -173,7 +176,9 @@ def test_transport(sequence, error_type, expected):
 
 def test_injected_success_is_not_live_evidence(monkeypatch):
     monkeypatch.setenv("GEMINI_API_KEY", uuid4().hex)
-    provider = GeminiProvider(httpx.MockTransport(lambda _: httpx.Response(200, json=reply())))
+    provider = GeminiProvider(
+        httpx.MockTransport(lambda _: httpx.Response(HTTPStatus.OK, json=reply()))
+    )
     monkeypatch.setattr("autosense.gemini.GeminiProvider", lambda: provider)
     record = asyncio.run(
         assess(AssessmentRequest(task=1, mode="live", scenario_id="refund-exception"))

@@ -3,6 +3,7 @@
 import asyncio
 import subprocess
 import sys
+from http import HTTPStatus
 
 import httpx
 import pytest
@@ -20,7 +21,7 @@ def test_transport_rejects_foreign_destination_and_extra_send():
 
     def respond(request):
         requests.append(request.url.host)
-        return httpx.Response(200, json={})
+        return httpx.Response(HTTPStatus.OK, json={})
 
     async def exercise():
         obs = Observation()

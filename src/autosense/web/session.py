@@ -3,6 +3,7 @@
 import secrets
 from collections import deque
 from dataclasses import dataclass, field
+from http import HTTPStatus
 from time import monotonic_ns
 from uuid import UUID, uuid4
 
@@ -19,18 +20,28 @@ def rid(record: Record) -> UUID:
     return record.record_id if isinstance(record, DecisionRecord) else record.comparison_id
 
 
-ERRORS = {
-    400: ("BAD_REQUEST", "Invalid request."),
-    403: ("FORBIDDEN", "Session or request verification failed. Reopen the page and try again."),
-    404: ("NOT_FOUND", "Record or page unavailable in this session."),
-    408: ("READ_TIMEOUT", "Reading the request timed out."),
-    409: ("CONFLICT", "This request is already running or the request key was reused."),
-    410: ("GONE", "This result is no longer in the session."),
-    413: ("TOO_LARGE", "Request exceeds the local size limit."),
-    415: ("MEDIA_TYPE", "Unsupported content type."),
-    422: ("INPUT", "Choose a valid scenario, scope, mode and compatible controls."),
-    429: ("BUSY", "Local capacity reached. Wait before trying again."),
-    500: ("INTERNAL", "Unexpected application error."),
+ERRORS: dict[int, tuple[str, str]] = {
+    HTTPStatus.METHOD_NOT_ALLOWED: ("METHOD_NOT_ALLOWED", "Method not allowed for this resource."),
+    HTTPStatus.BAD_REQUEST: ("BAD_REQUEST", "Invalid request."),
+    HTTPStatus.FORBIDDEN: (
+        "FORBIDDEN",
+        "Session or request verification failed. Reopen the page and try again.",
+    ),
+    HTTPStatus.NOT_FOUND: ("NOT_FOUND", "Record or page unavailable in this session."),
+    HTTPStatus.REQUEST_TIMEOUT: ("READ_TIMEOUT", "Reading the request timed out."),
+    HTTPStatus.CONFLICT: (
+        "CONFLICT",
+        "This request is already running or the request key was reused.",
+    ),
+    HTTPStatus.GONE: ("GONE", "This result is no longer in the session."),
+    HTTPStatus.REQUEST_ENTITY_TOO_LARGE: ("TOO_LARGE", "Request exceeds the local size limit."),
+    HTTPStatus.UNSUPPORTED_MEDIA_TYPE: ("MEDIA_TYPE", "Unsupported content type."),
+    HTTPStatus.UNPROCESSABLE_ENTITY: (
+        "INPUT",
+        "Choose a valid scenario, scope, mode and compatible controls.",
+    ),
+    HTTPStatus.TOO_MANY_REQUESTS: ("BUSY", "Local capacity reached. Wait before trying again."),
+    HTTPStatus.INTERNAL_SERVER_ERROR: ("INTERNAL", "Unexpected application error."),
 }
 
 
@@ -38,7 +49,7 @@ class Problem(Exception):
     def __init__(self, status: int, detail: AssessmentError | None = None):
         self.status = status
         if detail is None:
-            code, msg = ERRORS.get(status, ERRORS[400])
+            code, msg = ERRORS.get(status, ERRORS[HTTPStatus.BAD_REQUEST])
             detail = AssessmentError(
                 error_id=uuid4(),
                 code=code,
@@ -82,7 +93,7 @@ def limit(queue: deque[int], cap: int) -> None:
     while queue and now - queue[0] >= RATE_WINDOW_NS:
         queue.popleft()
     if len(queue) >= cap:
-        raise Problem(429)
+        raise Problem(HTTPStatus.TOO_MANY_REQUESTS)
     queue.append(now)
 
 
@@ -101,11 +112,11 @@ class Store:
                 del self.sessions[k]
         if key is None or key not in self.sessions:
             if not create:
-                raise Problem(403)
+                raise Problem(HTTPStatus.FORBIDDEN)
             if len(self.sessions) >= 16:
                 idle = [k for k, s in self.sessions.items() if not s.active]
                 if not idle:
-                    raise Problem(429)
+                    raise Problem(HTTPStatus.TOO_MANY_REQUESTS)
                 del self.sessions[min(idle, key=lambda k: self.sessions[k].last_ns)]
             key = secrets.token_urlsafe(32)
             self.sessions[key] = Session()

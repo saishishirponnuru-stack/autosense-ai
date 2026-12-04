@@ -3,6 +3,7 @@
 import asyncio
 import re
 import sys
+from http import HTTPStatus
 from uuid import uuid4
 
 import httpx
@@ -23,7 +24,7 @@ def client(app):
 
 async def start(c, path="/"):
     page = await c.get(path)
-    assert page.status_code == 200
+    assert page.status_code == HTTPStatus.OK
     return {
         "origin": ORIGIN,
         "x-csrf-token": re.search(r'name="csrf-token" content="([^"]+)', page.text)[1],
@@ -36,7 +37,7 @@ def test_workspace_apis_and_exports():
         app = create_app()
         async with client(app) as c, client(app) as other:
             assert (await c.get("/api/v1/health")).json()["status"] == "ok" and not c.cookies
-            assert (await c.get("/api/v1/status")).status_code == 403
+            assert (await c.get("/api/v1/status")).status_code == HTTPStatus.FORBIDDEN
             headers = await start(c)
             await start(other)
             assert (await c.get("/api/v1/status")).json()["state"] == "untested"
@@ -49,7 +50,7 @@ def test_workspace_apis_and_exports():
                 headers["idempotency-key"] = str(uuid4())
                 data = {"task": task, "scenario_id": sid, "mode": "offline"}
                 response = await c.post("/api/v1/assessments", json=data, headers=headers)
-                assert response.status_code == 201, response.text
+                assert response.status_code == HTTPStatus.CREATED, response.text
                 r = response.json()
                 path = response.headers["location"]
                 assert (
@@ -61,15 +62,15 @@ def test_workspace_apis_and_exports():
                     await c.post(
                         "/api/v1/assessments", json=data | {"mode": "live"}, headers=headers
                     )
-                ).status_code == 409
-                assert (await other.get(path)).status_code == 404
+                ).status_code == HTTPStatus.CONFLICT
+                assert (await other.get(path)).status_code == HTTPStatus.NOT_FOUND
                 assert (await c.get(path)).json() == r
                 html = await c.get(path.removeprefix("/api/v1"))
-                assert html.status_code == 200 and "decision trace" in html.text.lower()
+                assert html.status_code == HTTPStatus.OK and "decision trace" in html.text.lower()
                 for fmt in ("json", "txt", "md"):
                     exported = await c.get(path + "/export", params={"format": fmt})
                     assert (
-                        exported.status_code == 200
+                        exported.status_code == HTTPStatus.OK
                         and r["record_id"] in exported.headers["content-disposition"]
                     )
                     if fmt == "json":
@@ -86,15 +87,21 @@ def test_workspace_apis_and_exports():
             }
             headers["idempotency-key"] = str(uuid4())
             res = await c.post("/api/v1/simulations", json=sim, headers=headers)
-            assert res.status_code == 201 and res.json()["changed_hazards"] == ["duplicate_payment"]
+            assert res.status_code == HTTPStatus.CREATED and res.json()["changed_hazards"] == [
+                "duplicate_payment"
+            ]
             assert (await c.get(res.headers["location"] + "/export?format=json")).json()[
                 "record"
             ] == res.json()
             assert (
                 await other.post("/api/v1/simulations", json=sim, headers=await start(other))
-            ).status_code == 404
-            assert (await c.get(res.headers["location"] + "/export?format=pdf")).status_code == 422
-            assert (await c.get("/api/v1/records/not-a-uuid")).status_code == 422
+            ).status_code == HTTPStatus.NOT_FOUND
+            assert (
+                await c.get(res.headers["location"] + "/export?format=pdf")
+            ).status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+            assert (
+                await c.get("/api/v1/records/not-a-uuid")
+            ).status_code == HTTPStatus.UNPROCESSABLE_ENTITY
             for page in (
                 "/",
                 "/studio",
@@ -102,10 +109,10 @@ def test_workspace_apis_and_exports():
                 "/lab?scenario=tier-comparison&scope=slots",
                 "/diagnostics",
             ):
-                assert (await c.get(page)).status_code == 200
+                assert (await c.get(page)).status_code == HTTPStatus.OK
             assert (
                 await c.get("/lab?parent=" + parent + "&scenario=clinical-draft")
-            ).status_code == 422
+            ).status_code == HTTPStatus.UNPROCESSABLE_ENTITY
 
     asyncio.run(exercise())
 
@@ -117,31 +124,33 @@ def test_guardrails_and_form_binding():
             data = {"task": 1, "scenario_id": "refund-exception", "mode": "offline"}
             route = "/api/v1/assessments"
             for changes, status in [
-                ({"origin": "http://elsewhere.invalid"}, 403),
-                ({"origin": "null"}, 403),
-                ({"x-csrf-token": "wrong"}, 403),
-                ({"idempotency-key": "bad"}, 422),
-                ({"host": "elsewhere.invalid"}, 400),
+                ({"origin": "http://elsewhere.invalid"}, HTTPStatus.FORBIDDEN),
+                ({"origin": "null"}, HTTPStatus.FORBIDDEN),
+                ({"x-csrf-token": "wrong"}, HTTPStatus.FORBIDDEN),
+                ({"idempotency-key": "bad"}, HTTPStatus.UNPROCESSABLE_ENTITY),
+                ({"host": "elsewhere.invalid"}, HTTPStatus.BAD_REQUEST),
             ]:
                 assert (await c.post(route, json=data, headers=h | changes)).status_code == status
             assert (
                 await c.post(
                     route, content="x" * 8193, headers=h | {"content-type": "application/json"}
                 )
-            ).status_code == 413
+            ).status_code == HTTPStatus.REQUEST_ENTITY_TOO_LARGE
             assert (
                 await c.post(route, content=b"{", headers=h | {"content-type": "application/json"})
-            ).status_code == 400
+            ).status_code == HTTPStatus.BAD_REQUEST
             assert (
                 await c.post(route, content=b"{}", headers=h | {"content-type": "text/plain"})
-            ).status_code == 415
+            ).status_code == HTTPStatus.UNSUPPORTED_MEDIA_TYPE
             assert (
                 await c.post(route, json=data | {"scenario_id": "clinical-draft"}, headers=h)
-            ).status_code == 422
+            ).status_code == HTTPStatus.UNPROCESSABLE_ENTITY
             assert (
                 await c.post(route, json=data | {"override": "no"}, headers=h)
-            ).status_code == 422
-            assert (await c.post(route, json=data | {"mode": "live"}, headers=h)).status_code == 503
+            ).status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+            assert (
+                await c.post(route, json=data | {"mode": "live"}, headers=h)
+            ).status_code == HTTPStatus.SERVICE_UNAVAILABLE
             response = await c.post(
                 "/studio",
                 data={
@@ -153,9 +162,9 @@ def test_guardrails_and_form_binding():
                 },
                 headers={"origin": ORIGIN},
             )
-            assert response.status_code == 303 and response.headers["location"].startswith(
-                "/records/"
-            )
+            assert response.status_code == HTTPStatus.SEE_OTHER and response.headers[
+                "location"
+            ].startswith("/records/")
             for header in ("Content-Security-Policy", "X-Content-Type-Options", "Cache-Control"):
                 assert header in response.headers
 
@@ -185,11 +194,16 @@ def test_live_admission_idempotency_and_passive_diagnostics(monkeypatch):
 
             pending = asyncio.create_task(send(h))
             await asyncio.wait_for(entered.wait(), 2)
-            assert (await send(h)).status_code == 409
-            assert (await send(h | {"idempotency-key": str(uuid4())})).status_code == 429
+            assert (await send(h)).status_code == HTTPStatus.CONFLICT
+            assert (
+                await send(h | {"idempotency-key": str(uuid4())})
+            ).status_code == HTTPStatus.TOO_MANY_REQUESTS
             finish.set()
             result = await pending
-            assert result.status_code == 504 and (await send(h)).json() == result.json()
+            assert (
+                result.status_code == HTTPStatus.GATEWAY_TIMEOUT
+                and (await send(h)).json() == result.json()
+            )
             assert (
                 calls == [2]
                 and (await c.get("/api/v1/status")).json()["state"] == "temporarily_unavailable"
@@ -241,9 +255,11 @@ def test_html_autoescape_and_evicted_replay(monkeypatch):
                 res = await c.post(
                     "/api/v1/assessments", headers=h | {"idempotency-key": str(uuid4())}, json=data
                 )
-                assert res.status_code == 201
-            assert (await c.get(loc)).status_code == 404
-            assert (await c.post("/api/v1/assessments", headers=h, json=data)).status_code == 410
+                assert res.status_code == HTTPStatus.CREATED
+            assert (await c.get(loc)).status_code == HTTPStatus.NOT_FOUND
+            assert (
+                await c.post("/api/v1/assessments", headers=h, json=data)
+            ).status_code == HTTPStatus.GONE
 
     asyncio.run(exercise())
 
@@ -263,9 +279,9 @@ def test_stream_limits_and_safe_form_recovery(monkeypatch):
             with monkeypatch.context() as timeout:
                 timeout.setattr("autosense.web.app.BODY_TIMEOUT_SECONDS", 0.025)
                 response = await c.post(api, headers=headers, content=send_chunks(slow=True))
-                assert response.status_code == 408
+                assert response.status_code == HTTPStatus.REQUEST_TIMEOUT
             response = await c.post(api, headers=headers, content=send_chunks())
-            assert response.status_code == 413
+            assert response.status_code == HTTPStatus.REQUEST_ENTITY_TOO_LARGE
             fields = {"csrf": h["x-csrf-token"], "key": h["idempotency-key"]}
             response = await c.post(
                 "/studio",
@@ -273,7 +289,10 @@ def test_stream_limits_and_safe_form_recovery(monkeypatch):
                 | {"task": "2", "scenario_id": "diagnostic-boundary", "mode": "invalid"},
                 headers={"origin": ORIGIN},
             )
-            assert response.status_code == 422 and 'value="diagnostic-boundary"' in response.text
+            assert (
+                response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+                and 'value="diagnostic-boundary"' in response.text
+            )
             assert 'role="alert"' in response.text
             response = await c.post(
                 "/lab",
@@ -285,7 +304,10 @@ def test_stream_limits_and_safe_form_recovery(monkeypatch):
                 },
                 headers={"origin": ORIGIN},
             )
-            assert response.status_code == 422 and 'value="idempotency" checked' in response.text
+            assert (
+                response.status_code == HTTPStatus.UNPROCESSABLE_ENTITY
+                and 'value="idempotency" checked' in response.text
+            )
             assert "not-applicable" not in response.text
 
     asyncio.run(exercise())
@@ -303,11 +325,11 @@ def test_rate_and_replay_windows(monkeypatch, start_ns):
         module.limit(store.live, 6)
     with pytest.raises(Problem) as failure:
         module.limit(store.live, 6)
-    assert failure.value.status == 429
+    assert failure.value.status == HTTPStatus.TOO_MANY_REQUESTS
     now += 59_999_999_999
     with pytest.raises(Problem) as failure:
         module.limit(store.live, 6)
-    assert failure.value.status == 429
+    assert failure.value.status == HTTPStatus.TOO_MANY_REQUESTS
     now += 1
     module.limit(store.live, 6)
     assert len(store.live) == 1
@@ -321,3 +343,63 @@ def test_rate_and_replay_windows(monkeypatch, start_ns):
     now += 1
     store.session(key, False)
     assert done not in s.keys and pending in s.keys
+
+
+def test_body_rejects_declared_oversize_without_read_and_maps_disconnect():
+    from starlette.requests import Request
+
+    from autosense.web.app import payload
+
+    async def run():
+        reads = 0
+
+        async def disconnected():
+            nonlocal reads
+            reads += 1
+            return {"type": "http.disconnect"}
+
+        for length, status in [
+            (b"8193", HTTPStatus.REQUEST_ENTITY_TOO_LARGE),
+            (b"invalid", HTTPStatus.BAD_REQUEST),
+            (b"10", HTTPStatus.BAD_REQUEST),
+        ]:
+            req = Request(
+                {
+                    "type": "http",
+                    "headers": [
+                        (b"content-type", b"application/json"),
+                        (b"content-length", length),
+                    ],
+                },
+                disconnected,
+            )
+            with pytest.raises(Problem) as error:
+                await payload(req, True)
+            assert error.value.status == status
+            assert reads == (1 if length == b"10" else 0)
+
+    asyncio.run(run())
+
+
+def test_unexpected_failure_is_traceable_without_payload(monkeypatch, caplog):
+    async def broken(_):
+        raise RuntimeError("secret-test-marker")
+
+    async def exercise():
+        monkeypatch.setattr("autosense.web.app.assess", broken)
+        async with client(create_app()) as c:
+            headers = await start(c)
+            data = {"task": 1, "scenario_id": "refund-exception", "mode": "offline"}
+            r = await c.post("/api/v1/assessments", json=data, headers=headers)
+            assert r.status_code == HTTPStatus.INTERNAL_SERVER_ERROR
+            assert r.json()["error_id"] in caplog.text
+            assert "secret-test-marker" not in r.text + caplog.text
+            assert (
+                await c.post("/api/v1/assessments", json=data, headers=headers)
+            ).json() == r.json()
+            r = await c.post("/api/v1/status", headers=headers)
+            assert r.status_code == HTTPStatus.METHOD_NOT_ALLOWED
+            assert r.json()["code"] == "METHOD_NOT_ALLOWED"
+            assert "GET" in r.headers["allow"]
+
+    asyncio.run(exercise())

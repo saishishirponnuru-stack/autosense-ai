@@ -2,8 +2,10 @@
 
 import asyncio
 import json
+import logging
 import secrets
 import sys
+from http import HTTPStatus
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any, cast
@@ -17,6 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from jinja2 import Environment, FileSystemLoader, select_autoescape
 from pydantic import ValidationError
 from starlette.exceptions import HTTPException
+from starlette.requests import ClientDisconnect
 
 from ..catalog import DEFAULTS, TASKS, resolve
 from ..config import load_settings
@@ -38,6 +41,8 @@ from .session import Problem, Record, Replay, Session, Store, limit, rid
 
 ROOT = Path(__file__).parent
 API = "/api/v1"
+MAX_BODY_BYTES = 8192
+log = logging.getLogger(__name__)
 BODY_TIMEOUT_SECONDS = 5.0
 LABELS = {1: "Commerce", 2: "Healthcare", 3: "Quantum"}
 SOURCE = {
@@ -48,14 +53,14 @@ SOURCE = {
     "FAILED_LIVE_ATTEMPT": "Live assessment failed",
 }
 STATUS = {
-    "INPUT": 422,
-    "CONFIG": 503,
-    "PROVIDER_QUOTA": 429,
-    "PROVIDER_RATE": 429,
-    "PROVIDER_TIMEOUT": 504,
-    "PROVIDER_UNAVAILABLE": 503,
-    "POLICY": 500,
-    "INTERNAL": 500,
+    "INPUT": HTTPStatus.UNPROCESSABLE_ENTITY,
+    "CONFIG": HTTPStatus.SERVICE_UNAVAILABLE,
+    "PROVIDER_QUOTA": HTTPStatus.TOO_MANY_REQUESTS,
+    "PROVIDER_RATE": HTTPStatus.TOO_MANY_REQUESTS,
+    "PROVIDER_TIMEOUT": HTTPStatus.GATEWAY_TIMEOUT,
+    "PROVIDER_UNAVAILABLE": HTTPStatus.SERVICE_UNAVAILABLE,
+    "POLICY": HTTPStatus.INTERNAL_SERVER_ERROR,
+    "INTERNAL": HTTPStatus.INTERNAL_SERVER_ERROR,
 }
 HEADERS = {
     "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; font-src 'self'; connect-src 'self'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'; object-src 'none'",
@@ -98,42 +103,51 @@ def safe_uuid(value: object) -> UUID:
     try:
         return UUID(str(value))
     except ValueError:
-        raise Problem(422) from None
+        raise Problem(HTTPStatus.UNPROCESSABLE_ENTITY) from None
 
 
 def unique(items: list[tuple[str, object]]) -> dict[str, object]:
     fields = dict(items)
     if len(fields) != len(items):
-        raise Problem(400)
+        raise Problem(HTTPStatus.BAD_REQUEST)
     return fields
 
 
 async def payload(req: Request, api: bool) -> dict[str, Any]:
     media = req.headers.get("content-type", "").partition(";")[0].lower()
     if media != ("application/json" if api else "application/x-www-form-urlencoded"):
-        raise Problem(415)
+        raise Problem(HTTPStatus.UNSUPPORTED_MEDIA_TYPE)
+    lengths = req.headers.getlist("content-length")
+    if lengths:
+        if len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdigit():
+            raise Problem(HTTPStatus.BAD_REQUEST)
+        digits = lengths[0].lstrip("0")
+        if len(digits) > len(str(MAX_BODY_BYTES)) or int(digits or "0") > MAX_BODY_BYTES:
+            raise Problem(HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
     data = bytearray()
     try:
         async with asyncio.timeout(BODY_TIMEOUT_SECONDS):
             async for chunk in req.stream():
-                if len(data) + len(chunk) > 8192:
-                    raise Problem(413)
+                if len(data) + len(chunk) > MAX_BODY_BYTES:
+                    raise Problem(HTTPStatus.REQUEST_ENTITY_TOO_LARGE)
                 data.extend(chunk)
         if api:
             obj = json.loads(data, object_pairs_hook=unique)
             if not isinstance(obj, dict):
-                raise Problem(422)
+                raise Problem(HTTPStatus.UNPROCESSABLE_ENTITY)
             return obj
         pairs = parse_qs(
             data.decode(), keep_blank_values=True, strict_parsing=True, max_num_fields=24
         )
         if any(len(v) != 1 for k, v in pairs.items() if k != "selected_controls"):
-            raise Problem(422)
+            raise Problem(HTTPStatus.UNPROCESSABLE_ENTITY)
         return {k: v if k == "selected_controls" else v[0] for k, v in pairs.items()}
+    except ClientDisconnect:
+        raise Problem(HTTPStatus.BAD_REQUEST) from None
     except TimeoutError:
-        raise Problem(408) from None
+        raise Problem(HTTPStatus.REQUEST_TIMEOUT) from None
     except (ValueError, RecursionError):
-        raise Problem(400) from None
+        raise Problem(HTTPStatus.BAD_REQUEST) from None
 
 
 def create_app(port: int = 8765) -> FastAPI:
@@ -172,7 +186,7 @@ def create_app(port: int = 8765) -> FastAPI:
         )
 
     def fail(req: Request, p: Problem) -> Response:
-        if p.status == 422 and hasattr(req.state, "form"):
+        if p.status == HTTPStatus.UNPROCESSABLE_ENTITY and hasattr(req.state, "form"):
             form = req.state.form
             sid = form.get("scenario_id")
             cat = catalogs.get(sid) if isinstance(sid, str) else None
@@ -220,11 +234,11 @@ def create_app(port: int = 8765) -> FastAPI:
         cookie = None
         try:
             if req.headers.getlist("host") != [host]:
-                raise Problem(400)
+                raise Problem(HTTPStatus.BAD_REQUEST)
             if req.method == "POST" and req.headers.getlist("origin") != ["http://" + host]:
-                raise Problem(403)
+                raise Problem(HTTPStatus.FORBIDDEN)
             if store.requests >= 16:
-                raise Problem(429)
+                raise Problem(HTTPStatus.TOO_MANY_REQUESTS)
             counted = True
             store.requests += 1
             path = req.url.path
@@ -246,8 +260,10 @@ def create_app(port: int = 8765) -> FastAPI:
                 res.set_cookie("autosense", cookie, httponly=True, samesite="strict")
         except Problem as exc:
             res = fail(req, exc)
-        except Exception:
-            res = fail(req, Problem(500))
+        except Exception as exc:
+            fault = Problem(HTTPStatus.INTERNAL_SERVER_ERROR)
+            log.error("request failed id=%s type=%s", fault.detail.error_id, type(exc).__name__)
+            res = fail(req, fault)
         finally:
             if session is not None:
                 session.active -= 1
@@ -262,11 +278,18 @@ def create_app(port: int = 8765) -> FastAPI:
 
     @app.exception_handler(RequestValidationError)
     async def invalid(req: Request, exc: RequestValidationError) -> Response:
-        return fail(req, Problem(422))
+        return fail(req, Problem(HTTPStatus.UNPROCESSABLE_ENTITY))
 
     @app.exception_handler(HTTPException)
     async def http_error(req: Request, exc: HTTPException) -> Response:
-        return fail(req, Problem(exc.status_code))
+        res = fail(req, Problem(exc.status_code))
+        if (
+            exc.status_code == HTTPStatus.METHOD_NOT_ALLOWED
+            and exc.headers
+            and "Allow" in exc.headers
+        ):
+            res.headers["Allow"] = exc.headers["Allow"]
+        return res
 
     @app.get(API + "/health")
     async def health() -> dict[str, str]:
@@ -283,7 +306,7 @@ def create_app(port: int = 8765) -> FastAPI:
     def record(req: Request, identifier: UUID) -> Record:
         obj: Record | None = req.state.session.records.get(identifier)
         if obj is None:
-            raise Problem(404)
+            raise Problem(HTTPStatus.NOT_FOUND)
         return obj
 
     @app.get(API + "/records/{identifier}")
@@ -293,7 +316,7 @@ def create_app(port: int = 8765) -> FastAPI:
     @app.get(API + "/records/{identifier}/export")
     async def export(req: Request, identifier: UUID, format: str) -> Response:
         if format not in ("json", "md", "txt"):
-            raise Problem(422)
+            raise Problem(HTTPStatus.UNPROCESSABLE_ENTITY)
         obj = record(req, identifier)
         if isinstance(obj, DecisionRecord):
             from ..publication import STEMS
@@ -320,10 +343,10 @@ def create_app(port: int = 8765) -> FastAPI:
         req: Request, task: int = 1, scenario: str | None = None, mode: str = "offline"
     ) -> Response:
         if task not in (1, 2, 3) or mode not in ("offline", "live"):
-            raise Problem(422)
+            raise Problem(HTTPStatus.UNPROCESSABLE_ENTITY)
         sid = scenario or DEFAULTS[cast(Task, task)]
         if TASKS.get(sid) != task:
-            raise Problem(422)
+            raise Problem(HTTPStatus.UNPROCESSABLE_ENTITY)
         return page(req, "studio", cat=catalogs[sid], mode=mode)
 
     def lab_page(
@@ -337,7 +360,7 @@ def create_app(port: int = 8765) -> FastAPI:
     ) -> Response:
         cat = catalogs.get(sid)
         if not cat:
-            raise Problem(422)
+            raise Problem(HTTPStatus.UNPROCESSABLE_ENTITY)
         scope = next(
             (
                 s
@@ -347,7 +370,7 @@ def create_app(port: int = 8765) -> FastAPI:
             None,
         )
         if not scope:
-            raise Problem(422)
+            raise Problem(HTTPStatus.UNPROCESSABLE_ENTITY)
         if comparison is None:
             baseline = SimulationRequest(
                 scenario_id=sid,
@@ -379,7 +402,7 @@ def create_app(port: int = 8765) -> FastAPI:
         if obj and (
             not isinstance(obj, DecisionRecord) or scenario and scenario != obj.context.scenario_id
         ):
-            raise Problem(422)
+            raise Problem(HTTPStatus.UNPROCESSABLE_ENTITY)
         par = obj if isinstance(obj, DecisionRecord) else None
         return lab_page(
             req, scenario or (par.context.scenario_id if par else DEFAULTS[1]), scope, par
@@ -401,10 +424,12 @@ def create_app(port: int = 8765) -> FastAPI:
         s: Session = req.state.session
         fields = await payload(req, api)
         token = req.headers.get("x-csrf-token") if api else fields.pop("csrf", None)
-        if not isinstance(token, str) or not secrets.compare_digest(
-            token.encode(), s.csrf.encode()
+        if (
+            not isinstance(token, str)
+            or not token.isascii()
+            or not secrets.compare_digest(token, s.csrf)
         ):
-            raise Problem(403)
+            raise Problem(HTTPStatus.FORBIDDEN)
         if not api:
             req.state.form = fields
         key = safe_uuid(req.headers.get("idempotency-key") if api else fields.pop("key", None))
@@ -416,7 +441,7 @@ def create_app(port: int = 8765) -> FastAPI:
                         fields.pop("parent_record_id", None)
                 sim_request = SimulationRequest.model_validate_json(json.dumps(fields))
                 if len(set(sim_request.selected_controls)) != len(sim_request.selected_controls):
-                    raise Problem(422)
+                    raise Problem(HTTPStatus.UNPROCESSABLE_ENTITY)
                 command: SimulationRequest | AssessmentRequest = sim_request.model_copy(
                     update={"selected_controls": sorted(sim_request.selected_controls)}
                 )
@@ -435,30 +460,30 @@ def create_app(port: int = 8765) -> FastAPI:
                     fields["task"] = int(fields["task"])
                 command = AssessmentRequest.model_validate(fields)
                 if TASKS.get(command.scenario_id) != command.task:
-                    raise Problem(422)
+                    raise Problem(HTTPStatus.UNPROCESSABLE_ENTITY)
                 req.state.back = f"/studio?task={command.task}&scenario={command.scenario_id}&mode={command.mode}"
         except ValidationError:
-            raise Problem(422) from None
+            raise Problem(HTTPStatus.UNPROCESSABLE_ENTITY) from None
         slot = ("simulation" if simulation else "assessment", key)
         sig = command.model_dump_json().encode()
         entry = s.keys.get(slot)
         if entry:
             if entry.signature != sig:
-                raise Problem(409)
+                raise Problem(HTTPStatus.CONFLICT)
             if entry.error:
                 raise Problem(*entry.error)
             if entry.result is None:
-                raise Problem(409)
+                raise Problem(HTTPStatus.CONFLICT)
             obj = s.records.get(entry.result)
             if obj is None:
-                raise Problem(410)
+                raise Problem(HTTPStatus.GONE)
         else:
             if len(s.keys) >= 128:
-                raise Problem(429)
+                raise Problem(HTTPStatus.TOO_MANY_REQUESTS)
             live = isinstance(command, AssessmentRequest) and command.mode == "live"
             if live:
                 if store.live_active:
-                    raise Problem(429)
+                    raise Problem(HTTPStatus.TOO_MANY_REQUESTS)
                 limit(store.live, 6)
                 store.live_active = True
             entry = Replay(sig)
@@ -467,7 +492,7 @@ def create_app(port: int = 8765) -> FastAPI:
                 if isinstance(command, SimulationRequest):
                     parents = {k: v for k, v in s.records.items() if isinstance(v, DecisionRecord)}
                     if command.parent_record_id and command.parent_record_id not in parents:
-                        raise Problem(404)
+                        raise Problem(HTTPStatus.NOT_FOUND)
                     obj = simulate(command, parents)
                 else:
                     obj = await assess(command)
@@ -510,25 +535,40 @@ def create_app(port: int = 8765) -> FastAPI:
                         if detail.performance
                         else None,
                     }
-                entry.error = (STATUS.get(exc.code, 502 if live else 500), detail)
+                entry.error = (
+                    STATUS.get(
+                        exc.code,
+                        HTTPStatus.BAD_GATEWAY if live else HTTPStatus.INTERNAL_SERVER_ERROR,
+                    ),
+                    detail,
+                )
                 raise Problem(*entry.error) from None
             except Problem as exc:
                 entry.error = (exc.status, exc.detail)
                 raise
-            except Exception:
-                entry.error = (500, Problem(500).detail)
+            except Exception as exc:
+                fault = Problem(HTTPStatus.INTERNAL_SERVER_ERROR)
+                log.error(
+                    "execution failed id=%s type=%s", fault.detail.error_id, type(exc).__name__
+                )
+                entry.error = (HTTPStatus.INTERNAL_SERVER_ERROR, fault.detail)
                 raise Problem(*entry.error) from None
             finally:
                 if live:
                     store.live_active = False
                 if entry.result is None and entry.error is None:
-                    entry.error = (500, Problem(500).detail)
+                    entry.error = (
+                        HTTPStatus.INTERNAL_SERVER_ERROR,
+                        Problem(HTTPStatus.INTERNAL_SERVER_ERROR).detail,
+                    )
         location = f"/records/{rid(obj)}"
         if api:
             return JSONResponse(
-                obj.model_dump(mode="json"), status_code=201, headers={"Location": API + location}
+                obj.model_dump(mode="json"),
+                status_code=HTTPStatus.CREATED,
+                headers={"Location": API + location},
             )
-        return RedirectResponse(location, status_code=303)
+        return RedirectResponse(location, status_code=HTTPStatus.SEE_OTHER)
 
     @app.post(API + "/assessments")
     async def create_assessment(req: Request) -> Response:

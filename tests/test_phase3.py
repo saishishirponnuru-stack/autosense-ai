@@ -2,6 +2,7 @@ import asyncio
 import hashlib
 import json
 import sys
+from http import HTTPStatus
 from pathlib import Path
 from uuid import UUID, uuid4
 
@@ -43,7 +44,7 @@ def test_installed_adapter_sends_task_schema(task, monkeypatch):
                 tier["comparisons"] = {pair.pop("axis"): pair for pair in tier["comparisons"]}
         assert sid in json.dumps(body["contents"])
         return httpx.Response(
-            200,
+            HTTPStatus.OK,
             json={
                 "candidates": [
                     {

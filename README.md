@@ -2,7 +2,7 @@
 
 **[▶ Watch Demonstration on YouTube](https://youtu.be/IlbjbIrj8GI)** · 2 min 46 sec
 
-[![Foundation checks](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml) [![Python 3.12](https://img.shields.io/badge/Python-3.12-155e50)](pyproject.toml) [![Gemini via LangChain](https://img.shields.io/badge/Gemini-LangChain-155e50)](src/autosense/gemini.py) [![Core statement coverage 96.00 percent](https://img.shields.io/badge/core%20coverage-96.00%25-155e50)](#engineering-quality)
+[![Foundation checks](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml) [![Python 3.12](https://img.shields.io/badge/Python-3.12-155e50)](pyproject.toml) [![Gemini via LangChain](https://img.shields.io/badge/Gemini-LangChain-155e50)](src/autosense/gemini.py) [![Core statement coverage 95.95 percent](https://img.shields.io/badge/core%20coverage-95.95%25-155e50)](#engineering-quality)
 
 An AI can draft a refund recommendation. **Who gets to release the money?** AutoSense AI answers those questions separately: Gemini assesses feasibility; a deterministic policy engine identifies the risks, safeguards and human reviewer for each workflow.
 
@@ -82,6 +82,8 @@ python -m autosense.web
 Open **http://127.0.0.1:8765/** in your browser.
 ## Challenge answers
 
+**Start in the code:** [root CLI](main.py) → [three task prompts](src/autosense/prompts.py) → [LangChain + Gemini adapter](src/autosense/gemini.py) → [response contracts](src/autosense/contracts.py) and [task-specific validation](src/autosense/catalog.py). The links in the first column below open genuine saved results.
+
 | Task | Run offline | What the report shows |
 |---|---|---|
 | [1 · Commerce](examples/live-selected/task-1-commerce.txt) | `python main.py --task 1 --offline` | Which refund tasks AI can prepare, what can go wrong and why a financial approver is still required. |
@@ -150,7 +152,7 @@ python -m pip install --require-hashes -r requirements/dev.lock
 python -m pytest -q --cov
 ```
 
-The release regression on Windows passed **159 offline tests** (one opt-in live test deselected). Measured statement coverage: **94.11% overall**, **96.00% core**; branch coverage: **86.58%**. The [actual hosted checks](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml) report Windows and Ubuntu results separately.
+The release regression on Windows passed **162 offline tests** (one opt-in live test deselected). Measured statement coverage: **94.28% overall**, **95.95% core**; branch coverage: **86.59%**. The [actual hosted checks](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml) report Windows and Ubuntu results separately.
 
 ## Project layout
 

@@ -184,3 +184,12 @@ def test_offline_never_resolves_external_host(monkeypatch):
         assess(AssessmentRequest(task=1, mode="offline", scenario_id="refund-exception"))
     )
     assert record.analysis == offline_draft()
+
+
+def test_catalog_cache_isolates_nested_mutations():
+    first = resolve("refund-exception")
+    expected = first.model_copy(deep=True)
+    first.context.scopes[0].hazard_ids.clear()
+    first.edges.clear()
+    first.evidence.clear()
+    assert resolve("refund-exception") == expected

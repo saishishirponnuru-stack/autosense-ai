@@ -4,6 +4,7 @@ import hashlib
 import json
 import re
 from datetime import date
+from functools import lru_cache
 from importlib.resources import files
 
 from pydantic import TypeAdapter, ValidationError
@@ -81,16 +82,41 @@ def resolve(scenario_id: str) -> Catalog:
     if scenario_id not in TASKS:
         raise InputError()
     try:
-        contexts = TypeAdapter(list[AssessmentContext]).validate_json(_resource("scenarios.json"))
-        evidence = TypeAdapter(list[EvidenceReference]).validate_json(_resource("evidence.json"))
-        edges = TypeAdapter(dict[str, ControlEdge]).validate_json(_resource("controls.json"))
-        concepts = TypeAdapter(list[MedicalConcept]).validate_json(_resource("concepts.json"))
+        # Key by exact package contents, so a missing or changed file cannot hit an old entry.
+        catalog = _validated_catalog(
+            scenario_id,
+            date.today(),
+            _resource("scenarios.json"),
+            _resource("evidence.json"),
+            _resource("controls.json"),
+            _resource("concepts.json"),
+        )
+    except OSError:
+        raise ConfigError() from None
+    # Frozen contracts still contain mutable lists and dictionaries.
+    return catalog.model_copy(deep=True)
+
+
+@lru_cache(maxsize=4)
+def _validated_catalog(
+    scenario_id: str,
+    today: date,
+    scenarios_json: bytes,
+    evidence_json: bytes,
+    controls_json: bytes,
+    concepts_json: bytes,
+) -> Catalog:
+    try:
+        contexts = TypeAdapter(list[AssessmentContext]).validate_json(scenarios_json)
+        evidence = TypeAdapter(list[EvidenceReference]).validate_json(evidence_json)
+        edges = TypeAdapter(dict[str, ControlEdge]).validate_json(controls_json)
+        concepts = TypeAdapter(list[MedicalConcept]).validate_json(concepts_json)
         if (
             _digest([entry.model_dump() for entry in sorted(evidence, key=lambda e: e.evidence_id)])
             != "f5d3fe5cdca65659707e5aa51378f8082848a151a0ce96f420beb59775057b2f"
             or _digest({k: v.model_dump() for k, v in edges.items()})
             != "ac379a031960955063d15e802488b703ad28177647c5e8a2d00b6f32f804a97b"
-            or any(date.fromisoformat(e.retrieved) > date.today() for e in evidence)
+            or any(date.fromisoformat(e.retrieved) > today for e in evidence)
         ):
             raise ConfigError()
         task = TASKS[scenario_id]
