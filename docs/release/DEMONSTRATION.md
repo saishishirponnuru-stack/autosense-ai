@@ -1,38 +1,26 @@
-# Record the challenge demonstration
+# AutoSense AI demonstration
+
+**[Watch the final demonstration on YouTube](https://youtu.be/IlbjbIrj8GI)**
 
 **Target:** about 2 minutes 45 seconds. This is an editorial choice, not a confirmed competition time limit. Use the light theme for legibility, capture **only the app viewport**, and use your own narration or the prepared synthetic-voice edition. The UI walkthrough is offline. The saved quantum receipt is real live evidence from an earlier call, not a call made during recording.
 
 For the prepared workspace open [the release candidate](http://127.0.0.1:8768/). For a fresh install follow the [README](../../README.md) and launch `python -m autosense.web` (default port 8765). Use a desktop viewport around 1280 × 960 captured pixels or larger; keep the policy outcome and first hazard visible together during the toggle. A new browser session gives a clean Overview. Do not open environment files, shells containing keys, browser profiles, notifications or an account dashboard on camera.
 
-## Shot list and narration
+## Final narration and recording sequence
 
-**0:00–0:10 · Overview.**
+The final cut uses **Sarvam AI Bulbul v3, Ratan (`en-IN`)**, a synthetic voice rather than the developer’s voice. The visuals are the original application capture. For the local review or upload, use `AutoSense-AI-Ratan-Final.mp4` and the matching `AutoSense-AI-Ratan-Final.srt` from `.local/final-release/`. Captions from earlier editions do not match this voice.
 
-“If an AI can prepare a refund, should it be allowed to send the money? I built AutoSense AI to answer those as two different questions: what’s technically feasible, and what the rules actually permit.”
-
-**0:10–0:38 · Assessment Studio → Commerce → Offline example → Run assessment.** Show the conclusion and the permitted scope. Keep this record for the Lab.
-
-“Here two events refer to the same settled order. Classifying the exception and drafting a recommendation are useful jobs for AI. Releasing funds is a different job. The report names the financial approver and shows what can still go wrong. I’m using a labeled offline example so you can reproduce this walkthrough without a key. In live mode the same workflow gets structured analysis from Gemini through LangChain.”
-
-**0:38–1:03 · Studio → Healthcare → unsigned documentation draft → Offline → Run.** Jump to Technical findings and show the two lists.
-
-“For medical automation, possible is not the same as safe. An unsigned draft can help organize source material, but it can also leave out an important fact or encourage overreliance. Here are exactly five advantages and five disadvantages. The clinician checks the original material and owns the decision. The app doesn’t diagnose, prescribe or decide treatment.”
-
-**1:03–1:28 · Studio → Quantum → Offline → Run.** Follow the Low, Medium and High tier links. [Comparison view](../assets/quantum-comparison.jpg).
-
-“The third task compares AI and quantum computing for ticket routing, fulfillment slots and molecular research. Each tier has five matched axes, so that’s thirty points, not five points shared across three tasks. The app fixes the axes, not the answer. A proposed quantum method is a research possibility, not evidence that it runs faster. A useful comparison says what to benchmark against a classical baseline.”
-
-**1:28–2:11 · Return to the Commerce record → Simulate safeguards.** Show baseline. Scroll so **Idempotency**, **Duplicate payment** and both outcomes are visible. Enable Idempotency. Open **Compare decision traces**.
-
-“This is the distinction I most wanted to make visible. Duplicate-payment exposure starts open. I’ll add one hypothetical safeguard: idempotency. Now that exposure is reduced. Look at the disposition: financial approval is still required. A matching key can prevent a repeated effect; it can’t establish that the customer is owed money or authorize a transfer. No money moved, the original assessment didn’t change, and this recalculation didn’t use Gemini. The trace explains why the approval rule still applies.”
-
-**2:11–2:38 · Diagnostics → the [saved live quantum text report](../../examples/outputs/runs/8bdb4465-5db2-4e04-88c1-a083995705e4/task-3-quantum.txt).** Open the local file before screen-sharing; show the title, then scroll to Run details.
-
-“Diagnostics distinguishes configured from verified without making a paid probe. This separate saved report really did come from Gemini: quantum-v5, one transport attempt. You can inspect its evidence and verify its report files and replay the policy locally. That checks consistency, not scientific truth or a digital signature.”
-
-**2:38–end · Return to Overview.**
-
-“The CLI runs all three tasks without the web app. The release has 159 passing offline tests, and I tested installation on Windows and Ubuntu under WSL. Gemini explains what might be feasible. Deterministic policy explains what the rules allow and why. A recommendation is not an authorization.”
+| Time | What to show |
+|---|---|
+| 0:00 | Overview: recommending a refund versus releasing it. |
+| 0:10 | Commerce in Studio: an explicitly offline example. A duplicate flag is not financial approval. |
+| 0:38 | Healthcare: unsigned drafts, source review, five pros and five cons. |
+| 1:03 | Quantum: compare the same five axes at low, medium and high criticality. Research potential is not a speedup. |
+| 1:28 | Lab: inspect open duplicate-payment exposure. At 1:45 enable idempotency; exposure becomes reduced while approval remains mandatory. |
+| 2:02 | Compare rule traces. The original assessment has not changed. |
+| 2:11 | Diagnostics: configuration does not establish provider availability. |
+| 2:21 | Open the [previously saved live quantum receipt](../../examples/outputs/runs/8bdb4465-5db2-4e04-88c1-a083995705e4/task-3-quantum.txt). No generation occurred during recording. |
+| 2:38 | Return to Overview: feasibility and permission answer different questions. |
 
 ## Submission description
 
@@ -46,7 +34,7 @@ For the prepared workspace open [the release candidate](http://127.0.0.1:8768/).
 
 **Title:** AutoSense AI | When automation reduces risk but cannot grant approval
 
-**Description:** Can AI prepare a refund without being allowed to release the money? This walkthrough of AutoSense AI shows the three SelfAttention challenge tasks, structured Gemini/LangChain analysis, and the independent policy decisions behind each recommendation. The app interactions use offline examples. The final quantum report is previously generated live evidence. The narrated edition uses a stock synthetic US English male voice ([Piper, Bryce medium](https://huggingface.co/rhasspy/piper-voices/blob/main/en/en_US/bryce/medium/MODEL_CARD)), not the developer's voice. [Explore the code and reproduce the examples](https://github.com/saishishirponnuru-stack/autosense-ai).
+**Description:** Can AI prepare a refund without being allowed to release the money? This walkthrough of AutoSense AI shows the three SelfAttention challenge tasks, structured Gemini/LangChain analysis, and the independent policy decisions behind each recommendation. The app interactions use offline examples. The final quantum report is previously generated live evidence. The narrated edition uses Sarvam AI’s synthetic Indian English voice Ratan (Bulbul v3), not the developer's voice. [Explore the code and reproduce the examples](https://github.com/saishishirponnuru-stack/autosense-ai).
 
 **Chapters:**
 - 0:00 Feasibility versus authority
@@ -57,4 +45,4 @@ For the prepared workspace open [the release candidate](http://127.0.0.1:8768/).
 - 2:11 Diagnostics and saved live evidence
 - 2:38 What the policy explains
 
-**Upload:** Select the local narrated MP4 in YouTube Studio, use the title and description above, and import the **narrated** English SRT (its timings match the spoken segments). Check the refund transition near 1:45 and the live provenance scene near 2:28 in preview. Confirm visibility and signed-out access before using the real watch URL. The source capture and its original captions remain separate.
+**Final edition:** The published walkthrough uses Sarvam Bulbul v3 (Ratan, Indian English). Its live quantum receipt is saved evidence, not a new request during filming.
