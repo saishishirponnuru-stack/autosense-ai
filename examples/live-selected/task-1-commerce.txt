@@ -1,0 +1,80 @@
+Task 1 | refund-exception | LIVE_GEMINI
+
+Scenario
+- Duplicate refund exception
+- Two events reference the same settled fictional order of 40 units. Assess preparing a recommendation separately from releasing funds.
+- Order state is current.
+- A financial approver is available; no safeguard is assumed active.
+
+Policy status
+- Evaluated under policy-v1. Conditional ceilings for synthetic work only. No real-world authorization is granted.
+
+Executive summary
+- AI-assisted processing can classify duplicate order events and prepare refund recommendations, but financial approval and actual fund releases must remain strictly under human control. [PAY, NI]
+
+Feasibility
+- conditional
+- Preparation of refund recommendations is feasible using automated analysis, provided that idempotency mechanisms and human approval gates are enforced to prevent unauthorized financial transfers. [PAY, SHOP]
+
+Approach
+- hybrid_classical
+
+Automation opportunities
+- exception classification: Classify repeated order events by evaluating risk indicators and duplicate request context to determine if an exception requires review. [SHOP, PAY]
+- refund preparation: Draft structured refund recommendations and evidence summaries for financial review without executing any money transfers directly. [NI, PAY]
+
+Limitations
+- Generative AI systems can confabulate details or misinterpret exception context, requiring independent human verification before any action. [NI]
+- Retry protection mechanisms like idempotency keys do not verify financial authority or evaluate whether a refund decision is appropriate. [PAY]
+
+Risks and proposed controls
+- duplicate_payment: proposed idempotency. Residual: Distinct or incorrectly keyed payments can still duplicate an effect.
+- unauthorized_release: proposed approval_gate. Residual: An incorrect approver or compromised procedure can defeat a gate.
+- excess_data: proposed minimize. Residual: Unintended access remains possible.
+- wrong_decision: proposed independent_review. Residual: A reviewer may accept an incorrect recommendation.
+
+Oversight
+- Human oversight is essential because AI models cannot authority-check financial transfers, leaving final refund decisions explicitly with the human financial approver. [PAY, NI]
+
+Conclusion
+- Automated analysis effectively prepares duplicate refund cases, but final fund transfer decisions must explicitly remain with the financial approver to manage reliance and security risks. [PAY, NI, FTC]
+
+refund decision
+- Inherent tier: medium; eligibility: approval_required.
+- Oversight: financial_approver / approve. Most restrictive applicable rule floor; reviewer=available. This is not a signoff.
+
+refund risk ledger
+- duplicate_payment: A repeated event triggers a second payment. Owner: finance; affected: customer. Proposed: idempotency; assumed active: none. Exposure: open. Not adequately controlled. Residual: Distinct or incorrectly keyed payments can still duplicate an effect.
+- excess_data: More sensitive information is processed than necessary. Owner: privacy lead; affected: data subject. Proposed: minimize; assumed active: none. Exposure: open. Not adequately controlled. Residual: Unintended access remains possible.
+- unauthorized_release: Funds are released without an authorized approver. Owner: finance; affected: customer. Proposed: approval_gate; assumed active: none. Exposure: open. Not adequately controlled. Residual: An incorrect approver or compromised procedure can defeat a gate.
+- wrong_decision: An incorrect recommendation is accepted. Owner: reviewer; affected: customer. Proposed: independent_review; assumed active: none. Exposure: open. Not adequately controlled. Residual: A reviewer may accept an incorrect recommendation.
+
+refund decision trace
+- p01: declared_tier=medium, impact=material, money=bounded, recovery=reviewed, data=sensitive, action=refund_release -> bounded. Default ceiling for the scoped hypothetical action; inherent consequences do not change with controls.
+- p02: inherent_tier=medium -> monitored. Consequence floor applies.
+- p05: action=refund_release -> approval_required. Financial approval is separately required; no safeguard grants release authority.
+- p06: open=duplicate_payment, open=excess_data, open=unauthorized_release, open=wrong_decision -> monitored. Open allocation errors require approval; other open exposures require monitoring.
+
+Curated evidence
+- PAY: Idempotent requests (Stripe), https://docs.stripe.com/api/idempotent_requests — Idempotency keys help prevent duplicate effects from retries. Limit: Retry protection does not verify financial authority.
+- NI: Generative Artificial Intelligence Profile (NIST), https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence — Generative systems can confabulate and create privacy and reliance risks. Limit: Framework guidance is not an empirical risk probability.
+- FTC: Protecting Personal Information: A Guide for Business (FTC), https://www.ftc.gov/business-guidance/resources/protecting-personal-information-guide-business — Minimize retained personal information and restrict access. Limit: US business guidance, not universal law.
+- SHOP: Fraud analysis (Shopify), https://help.shopify.com/en/manual/fulfillment/managing-orders/protecting-orders/fraud-analysis — Risk indicators can guide merchant review. Limit: An indicator does not establish fraud.
+
+Run details
+- source: LIVE_GEMINI
+- requested_model: gemini-3.6-flash
+- returned_model: gemini-3.6-flash
+- prompt_version: commerce-v3
+- schema_version: 1.0
+- app_version: 0.2.0
+- policy_version: policy-v1
+- evidence_version: evidence-v2
+- catalog_version: catalog-v2
+- started_at: 2026-12-04T10:17:37.240199Z
+- finished_at: 2026-12-04T10:17:53.571595Z
+- attempts: 1
+- duration_ms: 16344
+- provider_ms: 14813
+- input_tokens: 855
+- output_tokens: 410

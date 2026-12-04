@@ -1,0 +1,69 @@
+{
+  "duplicate_payment": {
+    "effective": [
+      "idempotency"
+    ],
+    "supplemental": []
+  },
+  "unauthorized_release": {
+    "effective": [
+      "approval_gate"
+    ],
+    "supplemental": [
+      "amount_limit"
+    ]
+  },
+  "excess_data": {
+    "effective": [
+      "minimize"
+    ],
+    "supplemental": []
+  },
+  "wrong_decision": {
+    "effective": [
+      "independent_review"
+    ],
+    "supplemental": [
+      "audit"
+    ]
+  },
+  "omission": {
+    "effective": [
+      "independent_review"
+    ],
+    "supplemental": []
+  },
+  "overreliance": {
+    "effective": [
+      "independent_review"
+    ],
+    "supplemental": [
+      "audit"
+    ]
+  },
+  "wrong_queue": {
+    "effective": [
+      "queue_check"
+    ],
+    "supplemental": []
+  },
+  "incorrect_allocation": {
+    "effective": [
+      "reconcile",
+      "independent_review"
+    ],
+    "supplemental": []
+  },
+  "stale_inputs": {
+    "effective": [
+      "reconcile"
+    ],
+    "supplemental": []
+  },
+  "model_mismatch": {
+    "effective": [
+      "classical_baseline"
+    ],
+    "supplemental": []
+  }
+}

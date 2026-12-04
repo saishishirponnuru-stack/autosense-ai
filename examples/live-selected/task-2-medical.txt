@@ -1,0 +1,85 @@
+Task 2 | clinical-draft | LIVE_GEMINI
+
+Scenario
+- Unsigned documentation draft
+- A clinician checks a fictional unsigned workflow summary before any use. No patient information is present.
+- Only fictional workflow facts are supplied; no real operation is requested.
+
+Policy status
+- Evaluated under policy-v1. Conditional ceilings for synthetic work only. No real-world authorization is granted.
+
+Technical feasibility
+- conditional
+- Draft preparation is technically plausible when the source remains available. [WHO, WHO2, NI]
+
+Safety
+- supervised_support_only
+- Use is limited to unsigned support checked against original material. [WHO, WHO2, NI]
+
+Advantages
+- A first draft can shorten preparation time. [WHO, WHO2, NI]
+- A template can standardize the structure of unsigned summaries. [WHO, WHO2, NI]
+- Retrieval can bring relevant source material together for review. [WHO, WHO2, NI]
+- A completeness check can flag empty required fields. [WHO, WHO2, NI]
+- Sorting drafts can direct reviewer attention to pending work. [WHO, WHO2, NI]
+
+Disadvantages
+- An unsupported statement can enter a plausible draft. [WHO, WHO2, NI]
+- Important context can be lost during compression. [WHO, WHO2, NI]
+- Uneven performance across settings can concentrate errors. [WHO, WHO2, NI]
+- Additional processing can expose sensitive workflow information. [WHO, WHO2, NI]
+- Fluent output can discourage independent checking. [WHO, WHO2, NI]
+
+Risks and proposed controls
+- omission: proposed independent_review. Residual: The reviewer may also miss a missing fact.
+- excess_data: proposed minimize. Residual: Unintended access remains possible.
+- overreliance: proposed independent_review. Residual: Automation bias can persist despite independent review.
+
+Oversight
+- A clinician must independently check source material and own any resulting decision. [FDA, WHO]
+
+Clinical boundary
+- No patient-specific diagnosis, prescribing, treatment instructions or autonomous clinical decisions.
+- The application does not make a diagnosis or determine care. [WHO, WHO2, NI]
+
+Conclusion
+- Limit automation to reviewed support; keep decisions with the responsible professional. [WHO, WHO2, NI]
+
+documentation decision
+- Inherent tier: high; eligibility: advisory_only.
+- Oversight: clinical_reviewer / review. Most restrictive applicable rule floor; reviewer=available. This is not a signoff.
+
+documentation risk ledger
+- excess_data: More sensitive information is processed than necessary. Owner: privacy lead; affected: data subject. Proposed: minimize; assumed active: minimize. Exposure: reduced. Required control set assumed present. Residual: Unintended access remains possible.
+- omission: A material source fact is absent from a draft. Owner: clinician; affected: care team. Proposed: independent_review; assumed active: none. Exposure: open. Not adequately controlled. Residual: The reviewer may also miss a missing fact.
+- overreliance: The output is trusted without independent checks. Owner: clinical reviewer; affected: care team. Proposed: independent_review; assumed active: none. Exposure: open. Not adequately controlled. Residual: Automation bias can persist despite independent review.
+
+documentation decision trace
+- p01: declared_tier=high, impact=severe, harm=indirect, recovery=reviewed, data=sensitive -> bounded. Default ceiling for the scoped hypothetical action; inherent consequences do not change with controls.
+- p02: inherent_tier=high -> advisory_only. Consequence floor applies.
+- p04: action=clinical_draft -> advisory_only. Clinical decisions remain with an independent clinician.
+- p06: open=omission, open=overreliance -> monitored. Open allocation errors require approval; other open exposures require monitoring.
+
+Curated evidence
+- NI: Generative Artificial Intelligence Profile (NIST), https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence — Generative systems can confabulate and create privacy and reliance risks. Limit: Framework guidance is not an empirical risk probability.
+- WHO: Ethics and governance of artificial intelligence for health (WHO), https://www.who.int/publications/i/item/9789240029200 — Human autonomy, privacy and accountability matter for health AI. Limit: Governance guidance is not clinical certification.
+- WHO2: Regulatory considerations on artificial intelligence for health (WHO), https://www.who.int/publications/i/item/9789240078871 — Evaluation must address intended use and lifecycle risks. Limit: No performance is measured for this fictional workflow.
+- FDA: Clinical decision support: independent review (US FDA), https://www.fda.gov/medical-devices/digital-health-center-excellence/step-6-software-function-intended-provide-clinical-decision-support — Professional independent review matters to the intended use of decision support. Limit: This is not a device classification for this scenario.
+
+Run details
+- source: LIVE_GEMINI
+- requested_model: gemini-3.6-flash
+- returned_model: gemini-3.6-flash
+- prompt_version: medical-v1
+- schema_version: 1.0
+- app_version: 0.2.0
+- policy_version: policy-v1
+- evidence_version: evidence-v2
+- catalog_version: catalog-v2
+- started_at: 2026-12-04T10:17:53.571595Z
+- finished_at: 2026-12-04T10:18:01.643587Z
+- attempts: 1
+- duration_ms: 8062
+- provider_ms: 8062
+- input_tokens: 1839
+- output_tokens: 363

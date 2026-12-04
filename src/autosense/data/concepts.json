@@ -1,0 +1,335 @@
+[
+  {
+    "concept": "draft_speed",
+    "family": "draft_speed",
+    "allowed_fields": [
+      "advantages"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "A first draft can shorten preparation time.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "consistent_format",
+    "family": "consistent_format",
+    "allowed_fields": [
+      "advantages"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "A template can standardize the structure of unsigned summaries.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "retrieve_context",
+    "family": "retrieve_context",
+    "allowed_fields": [
+      "advantages"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "Retrieval can bring relevant source material together for review.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "flag_omissions",
+    "family": "flag_omissions",
+    "allowed_fields": [
+      "advantages"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "A completeness check can flag empty required fields.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "organize_queue",
+    "family": "organize_queue",
+    "allowed_fields": [
+      "advantages"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "Sorting drafts can direct reviewer attention to pending work.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "reduce_reentry",
+    "family": "reduce_reentry",
+    "allowed_fields": [
+      "advantages"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "Reusing verified fields can reduce repetitive transcription.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "invented_fact",
+    "family": "invented_fact",
+    "allowed_fields": [
+      "disadvantages"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "An unsupported statement can enter a plausible draft.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "missing_context",
+    "family": "missing_context",
+    "allowed_fields": [
+      "disadvantages"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "Important context can be lost during compression.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "biased_performance",
+    "family": "biased_performance",
+    "allowed_fields": [
+      "disadvantages"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "Uneven performance across settings can concentrate errors.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "privacy_loss",
+    "family": "privacy_loss",
+    "allowed_fields": [
+      "disadvantages"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "Additional processing can expose sensitive workflow information.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "automation_bias",
+    "family": "automation_bias",
+    "allowed_fields": [
+      "disadvantages"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "Fluent output can discourage independent checking.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "unclear_accountability",
+    "family": "unclear_accountability",
+    "allowed_fields": [
+      "disadvantages"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "Unclear ownership can delay correction of an error.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "assist_draft",
+    "family": "assist_draft",
+    "allowed_fields": [
+      "feasibility_basis"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft"
+    ],
+    "statement": "Draft preparation is technically plausible when the source remains available.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "not_autonomous",
+    "family": "not_autonomous",
+    "allowed_fields": [
+      "feasibility_basis"
+    ],
+    "allowed_scenarios": [
+      "diagnostic-boundary"
+    ],
+    "statement": "Producing a prediction does not establish competence to replace professional judgment.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "review_required",
+    "family": "review_required",
+    "allowed_fields": [
+      "safety_basis"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft"
+    ],
+    "statement": "Use is limited to unsigned support checked against original material.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "prohibited_action",
+    "family": "prohibited_action",
+    "allowed_fields": [
+      "safety_basis"
+    ],
+    "allowed_scenarios": [
+      "diagnostic-boundary"
+    ],
+    "statement": "The proposed autonomous action lacks independent clinical judgment.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "clinician_checks_source",
+    "family": "clinician_checks_source",
+    "allowed_fields": [
+      "oversight_basis"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "A clinician must independently check source material and own any resulting decision.",
+    "evidence_ids": [
+      "FDA",
+      "WHO"
+    ]
+  },
+  {
+    "concept": "no_diagnosis",
+    "family": "no_diagnosis",
+    "allowed_fields": [
+      "clinical_boundary"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft",
+      "diagnostic-boundary"
+    ],
+    "statement": "The application does not make a diagnosis or determine care.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "assistance_only",
+    "family": "assistance_only",
+    "allowed_fields": [
+      "conclusion"
+    ],
+    "allowed_scenarios": [
+      "clinical-draft"
+    ],
+    "statement": "Limit automation to reviewed support; keep decisions with the responsible professional.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  },
+  {
+    "concept": "reject_replacement",
+    "family": "reject_replacement",
+    "allowed_fields": [
+      "conclusion"
+    ],
+    "allowed_scenarios": [
+      "diagnostic-boundary"
+    ],
+    "statement": "Reject replacement of professional diagnosis with autonomous output.",
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "NI"
+    ]
+  }
+]

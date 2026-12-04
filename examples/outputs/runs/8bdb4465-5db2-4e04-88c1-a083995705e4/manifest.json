@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.1",
+  "run_id": "8bdb4465-5db2-4e04-88c1-a083995705e4",
+  "mode": "live",
+  "requested_tasks": [
+    3
+  ],
+  "started_at": "2026-12-04T10:26:08.477342Z",
+  "finished_at": "2026-12-04T10:26:31.964818Z",
+  "outcomes": [
+    {
+      "task": 3,
+      "scenario_id": "tier-comparison",
+      "status": "success",
+      "record_id": "63233239-3509-42ee-b1bf-8208a3f3e5f4",
+      "error": null,
+      "files": {
+        "task-3-quantum.json": "5e6c6a8f38f3fdf068917fc046620c0fef21c9fa9fde8d928a592272b2a8dc01",
+        "task-3-quantum.md": "c22faa762a2dabd03d52aa2f670a0f3cf609830e766b1df31cb9d714f99ec1f8",
+        "task-3-quantum.txt": "43caaec1b5c74424fc21a0c10ec3988b3986eb2c01908f41a108470b676228d8"
+      }
+    }
+  ]
+}

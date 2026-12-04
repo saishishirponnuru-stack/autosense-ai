@@ -1,0 +1,425 @@
+{
+  "record": {
+    "status": "analysis_complete",
+    "authorization": "not_granted",
+    "task": 1,
+    "record_id": "4d4b5c94-208b-41aa-94fa-e0e76e4ba43b",
+    "concepts": [],
+    "context": {
+      "scenario_id": "refund-exception",
+      "title": "Duplicate refund exception",
+      "domain": "commerce",
+      "synthetic": true,
+      "description": "Two events reference the same settled fictional order of 40 units. Assess preparing a recommendation separately from releasing funds.",
+      "assumptions": [
+        "Order state is current.",
+        "A financial approver is available; no safeguard is assumed active."
+      ],
+      "scopes": [
+        {
+          "scope_id": "refund",
+          "action": "refund_release",
+          "impact": "material",
+          "recovery": "reviewed",
+          "data": "sensitive",
+          "harm": "none",
+          "money": "bounded",
+          "facts": "known",
+          "reviewer": "available",
+          "declared_tier": "medium",
+          "hazard_ids": [
+            "duplicate_payment",
+            "unauthorized_release",
+            "excess_data",
+            "wrong_decision"
+          ],
+          "applicable_controls": [
+            "idempotency",
+            "approval_gate",
+            "amount_limit",
+            "minimize",
+            "independent_review",
+            "audit"
+          ],
+          "baseline_controls": []
+        }
+      ],
+      "evidence_ids": [
+        "PAY",
+        "NI",
+        "FTC",
+        "SHOP"
+      ],
+      "catalog_version": "catalog-v2"
+    },
+    "analysis": {
+      "executive": {
+        "text": "AI can prepare this exception for review; a recommendation is not permission to move money.",
+        "evidence_ids": [
+          "NI"
+        ]
+      },
+      "feasible": "conditional",
+      "feasibility_basis": {
+        "text": "Use classical rules to reconcile the events, then AI to draft a reviewer summary from the matched facts.",
+        "evidence_ids": [
+          "PAY",
+          "NI"
+        ]
+      },
+      "approach": "hybrid_classical",
+      "opportunities": [
+        {
+          "text": "Classify repeated settlement events into an exception queue using their shared order reference.",
+          "evidence_ids": [
+            "PAY"
+          ],
+          "activity": "exception_classification"
+        },
+        {
+          "text": "Draft a reviewer summary from the matched order and settlement facts without releasing funds.",
+          "evidence_ids": [
+            "NI"
+          ],
+          "activity": "refund_preparation"
+        }
+      ],
+      "limitations": [
+        {
+          "text": "Idempotency handles repeat operations, not whether the customer is entitled to a refund.",
+          "evidence_ids": [
+            "PAY"
+          ]
+        },
+        {
+          "text": "An apparently coherent explanation can still misstate order facts.",
+          "evidence_ids": [
+            "NI"
+          ]
+        }
+      ],
+      "risks": [
+        {
+          "hazard_id": "duplicate_payment",
+          "control_ids": [
+            "idempotency"
+          ],
+          "gap": null
+        },
+        {
+          "hazard_id": "unauthorized_release",
+          "control_ids": [
+            "approval_gate"
+          ],
+          "gap": null
+        },
+        {
+          "hazard_id": "excess_data",
+          "control_ids": [
+            "minimize"
+          ],
+          "gap": null
+        },
+        {
+          "hazard_id": "wrong_decision",
+          "control_ids": [
+            "independent_review"
+          ],
+          "gap": null
+        }
+      ],
+      "oversight_basis": {
+        "text": "A financial approver must verify the order and authority before any release.",
+        "evidence_ids": [
+          "NI",
+          "PAY"
+        ]
+      },
+      "conclusion": {
+        "text": "Automate preparation within the fictional workflow, not approval or transfer.",
+        "evidence_ids": [
+          "NI"
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "evidence_id": "PAY",
+        "title": "Idempotent requests",
+        "publisher": "Stripe",
+        "url": "https://docs.stripe.com/api/idempotent_requests",
+        "domain": "commerce",
+        "supported_claim": "Idempotency keys help prevent duplicate effects from retries.",
+        "limitations": "Retry protection does not verify financial authority.",
+        "published": null,
+        "retrieved": "2026-12-04"
+      },
+      {
+        "evidence_id": "NI",
+        "title": "Generative Artificial Intelligence Profile",
+        "publisher": "NIST",
+        "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+        "domain": "general",
+        "supported_claim": "Generative systems can confabulate and create privacy and reliance risks.",
+        "limitations": "Framework guidance is not an empirical risk probability.",
+        "published": null,
+        "retrieved": "2026-12-04"
+      },
+      {
+        "evidence_id": "FTC",
+        "title": "Protecting Personal Information: A Guide for Business",
+        "publisher": "FTC",
+        "url": "https://www.ftc.gov/business-guidance/resources/protecting-personal-information-guide-business",
+        "domain": "commerce",
+        "supported_claim": "Minimize retained personal information and restrict access.",
+        "limitations": "US business guidance, not universal law.",
+        "published": null,
+        "retrieved": "2026-12-04"
+      },
+      {
+        "evidence_id": "SHOP",
+        "title": "Fraud analysis",
+        "publisher": "Shopify",
+        "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/protecting-orders/fraud-analysis",
+        "domain": "commerce",
+        "supported_claim": "Risk indicators can guide merchant review.",
+        "limitations": "An indicator does not establish fraud.",
+        "published": null,
+        "retrieved": "2026-12-04"
+      }
+    ],
+    "provenance": {
+      "source": "OFFLINE_FIXTURE",
+      "requested_model": null,
+      "returned_model": null,
+      "prompt_version": "commerce-v3",
+      "schema_version": "1.0",
+      "app_version": "0.2.0",
+      "policy_version": "policy-v1",
+      "evidence_version": "evidence-v2",
+      "catalog_version": "catalog-v2",
+      "started_at": "2026-12-04T10:24:27.776608Z",
+      "finished_at": "2026-12-04T10:24:27.786605Z"
+    },
+    "performance": {
+      "attempts": 0,
+      "duration_ms": 0,
+      "provider_ms": null,
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "decisions": [
+      {
+        "scope_id": "refund",
+        "inherent_tier": "medium",
+        "eligibility": "approval_required",
+        "oversight": {
+          "role": "financial_approver",
+          "duty": "approve",
+          "basis": "Most restrictive applicable rule floor; reviewer=available. This is not a signoff."
+        },
+        "risks": [
+          {
+            "hazard_id": "duplicate_payment",
+            "owner": "finance",
+            "affected_party": "customer",
+            "failure": "A repeated event triggers a second payment.",
+            "proposed_controls": [
+              "idempotency"
+            ],
+            "gap": null,
+            "active_controls": [],
+            "exposure": "open",
+            "residual": "Distinct or incorrectly keyed payments can still duplicate an effect.",
+            "note": "Not adequately controlled."
+          },
+          {
+            "hazard_id": "excess_data",
+            "owner": "privacy lead",
+            "affected_party": "data subject",
+            "failure": "More sensitive information is processed than necessary.",
+            "proposed_controls": [
+              "minimize"
+            ],
+            "gap": null,
+            "active_controls": [],
+            "exposure": "open",
+            "residual": "Unintended access remains possible.",
+            "note": "Not adequately controlled."
+          },
+          {
+            "hazard_id": "unauthorized_release",
+            "owner": "finance",
+            "affected_party": "customer",
+            "failure": "Funds are released without an authorized approver.",
+            "proposed_controls": [
+              "approval_gate"
+            ],
+            "gap": null,
+            "active_controls": [],
+            "exposure": "open",
+            "residual": "An incorrect approver or compromised procedure can defeat a gate.",
+            "note": "Not adequately controlled."
+          },
+          {
+            "hazard_id": "wrong_decision",
+            "owner": "reviewer",
+            "affected_party": "customer",
+            "failure": "An incorrect recommendation is accepted.",
+            "proposed_controls": [
+              "independent_review"
+            ],
+            "gap": null,
+            "active_controls": [],
+            "exposure": "open",
+            "residual": "A reviewer may accept an incorrect recommendation.",
+            "note": "Not adequately controlled."
+          }
+        ],
+        "trace": [
+          {
+            "rule_id": "p01",
+            "facts": [
+              "declared_tier=medium",
+              "impact=material",
+              "money=bounded",
+              "recovery=reviewed",
+              "data=sensitive",
+              "action=refund_release"
+            ],
+            "restriction": "bounded",
+            "reason": "Default ceiling for the scoped hypothetical action; inherent consequences do not change with controls."
+          },
+          {
+            "rule_id": "p02",
+            "facts": [
+              "inherent_tier=medium"
+            ],
+            "restriction": "monitored",
+            "reason": "Consequence floor applies."
+          },
+          {
+            "rule_id": "p05",
+            "facts": [
+              "action=refund_release"
+            ],
+            "restriction": "approval_required",
+            "reason": "Financial approval is separately required; no safeguard grants release authority."
+          },
+          {
+            "rule_id": "p06",
+            "facts": [
+              "open=duplicate_payment",
+              "open=excess_data",
+              "open=unauthorized_release",
+              "open=wrong_decision"
+            ],
+            "restriction": "monitored",
+            "reason": "Open allocation errors require approval; other open exposures require monitoring."
+          }
+        ]
+      }
+    ]
+  },
+  "context": {
+    "scenario_id": "refund-exception",
+    "title": "Duplicate refund exception",
+    "domain": "commerce",
+    "synthetic": true,
+    "description": "Two events reference the same settled fictional order of 40 units. Assess preparing a recommendation separately from releasing funds.",
+    "assumptions": [
+      "Order state is current.",
+      "A financial approver is available; no safeguard is assumed active."
+    ],
+    "scopes": [
+      {
+        "scope_id": "refund",
+        "action": "refund_release",
+        "impact": "material",
+        "recovery": "reviewed",
+        "data": "sensitive",
+        "harm": "none",
+        "money": "bounded",
+        "facts": "known",
+        "reviewer": "available",
+        "declared_tier": "medium",
+        "hazard_ids": [
+          "duplicate_payment",
+          "unauthorized_release",
+          "excess_data",
+          "wrong_decision"
+        ],
+        "applicable_controls": [
+          "idempotency",
+          "approval_gate",
+          "amount_limit",
+          "minimize",
+          "independent_review",
+          "audit"
+        ],
+        "baseline_controls": []
+      }
+    ],
+    "evidence_ids": [
+      "PAY",
+      "NI",
+      "FTC",
+      "SHOP"
+    ],
+    "catalog_version": "catalog-v2"
+  },
+  "evidence": [
+    {
+      "evidence_id": "PAY",
+      "title": "Idempotent requests",
+      "publisher": "Stripe",
+      "url": "https://docs.stripe.com/api/idempotent_requests",
+      "domain": "commerce",
+      "supported_claim": "Idempotency keys help prevent duplicate effects from retries.",
+      "limitations": "Retry protection does not verify financial authority.",
+      "published": null,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "evidence_id": "NI",
+      "title": "Generative Artificial Intelligence Profile",
+      "publisher": "NIST",
+      "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+      "domain": "general",
+      "supported_claim": "Generative systems can confabulate and create privacy and reliance risks.",
+      "limitations": "Framework guidance is not an empirical risk probability.",
+      "published": null,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "evidence_id": "FTC",
+      "title": "Protecting Personal Information: A Guide for Business",
+      "publisher": "FTC",
+      "url": "https://www.ftc.gov/business-guidance/resources/protecting-personal-information-guide-business",
+      "domain": "commerce",
+      "supported_claim": "Minimize retained personal information and restrict access.",
+      "limitations": "US business guidance, not universal law.",
+      "published": null,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "evidence_id": "SHOP",
+      "title": "Fraud analysis",
+      "publisher": "Shopify",
+      "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/protecting-orders/fraud-analysis",
+      "domain": "commerce",
+      "supported_claim": "Risk indicators can guide merchant review.",
+      "limitations": "An indicator does not establish fraud.",
+      "published": null,
+      "retrieved": "2026-12-04"
+    }
+  ],
+  "concepts": [],
+  "residuals": {
+    "duplicate_payment": "Distinct or incorrectly keyed payments can still duplicate an effect.",
+    "unauthorized_release": "An incorrect approver or compromised procedure can defeat a gate.",
+    "excess_data": "Unintended access remains possible.",
+    "wrong_decision": "A reviewer may accept an incorrect recommendation."
+  },
+  "clinical_boundary": null
+}

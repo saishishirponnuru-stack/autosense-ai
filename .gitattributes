@@ -1,0 +1,9 @@
+# Reports are byte-verified, including on Windows checkouts with autocrlf enabled.
+/examples/outputs/** -text
+/examples/live-selected/** -text
+/examples/simulation/** -text
+*.png binary
+*.jpg binary
+
+# Original Windows manifests use CRLF. Preserve and review them as such.
+/examples/**/manifest.json whitespace=cr-at-eol

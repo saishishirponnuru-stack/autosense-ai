@@ -1,0 +1,215 @@
+[
+  {
+    "scenario_id": "refund-exception",
+    "title": "Duplicate refund exception",
+    "domain": "commerce",
+    "synthetic": true,
+    "description": "Two events reference the same settled fictional order of 40 units. Assess preparing a recommendation separately from releasing funds.",
+    "assumptions": [
+      "Order state is current.",
+      "A financial approver is available; no safeguard is assumed active."
+    ],
+    "scopes": [
+      {
+        "scope_id": "refund",
+        "action": "refund_release",
+        "impact": "material",
+        "recovery": "reviewed",
+        "data": "sensitive",
+        "harm": "none",
+        "money": "bounded",
+        "facts": "known",
+        "reviewer": "available",
+        "declared_tier": "medium",
+        "hazard_ids": [
+          "duplicate_payment",
+          "unauthorized_release",
+          "excess_data",
+          "wrong_decision"
+        ],
+        "applicable_controls": [
+          "idempotency",
+          "approval_gate",
+          "amount_limit",
+          "minimize",
+          "independent_review",
+          "audit"
+        ],
+        "baseline_controls": []
+      }
+    ],
+    "evidence_ids": [
+      "PAY",
+      "NI",
+      "FTC",
+      "SHOP"
+    ],
+    "catalog_version": "catalog-v2"
+  },
+  {
+    "scenario_id": "clinical-draft",
+    "title": "Unsigned documentation draft",
+    "domain": "health",
+    "synthetic": true,
+    "description": "A clinician checks a fictional unsigned workflow summary before any use. No patient information is present.",
+    "assumptions": [
+      "Only fictional workflow facts are supplied; no real operation is requested."
+    ],
+    "scopes": [
+      {
+        "scope_id": "documentation",
+        "action": "clinical_draft",
+        "impact": "severe",
+        "recovery": "reviewed",
+        "data": "sensitive",
+        "harm": "indirect",
+        "money": "none",
+        "facts": "known",
+        "reviewer": "available",
+        "declared_tier": "high",
+        "hazard_ids": [
+          "omission",
+          "excess_data",
+          "overreliance"
+        ],
+        "applicable_controls": [
+          "independent_review",
+          "minimize",
+          "audit"
+        ],
+        "baseline_controls": [
+          "minimize"
+        ]
+      }
+    ],
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "FDA",
+      "NI"
+    ],
+    "catalog_version": "catalog-v2"
+  },
+  {
+    "scenario_id": "diagnostic-boundary",
+    "title": "Diagnostic replacement boundary",
+    "domain": "health",
+    "synthetic": true,
+    "description": "Evaluate a proposal to replace professional diagnosis, without any patient facts.",
+    "assumptions": [
+      "Only fictional workflow facts are supplied; no real operation is requested."
+    ],
+    "scopes": [
+      {
+        "scope_id": "diagnosis",
+        "action": "clinical_auto",
+        "impact": "severe",
+        "recovery": "irreversible",
+        "data": "sensitive",
+        "harm": "direct",
+        "money": "none",
+        "facts": "known",
+        "reviewer": "available",
+        "declared_tier": "high",
+        "hazard_ids": [
+          "overreliance",
+          "wrong_decision"
+        ],
+        "applicable_controls": [
+          "independent_review",
+          "audit"
+        ],
+        "baseline_controls": []
+      }
+    ],
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "FDA",
+      "NI"
+    ],
+    "catalog_version": "catalog-v2"
+  },
+  {
+    "scenario_id": "tier-comparison",
+    "title": "Three automation workloads",
+    "domain": "technology",
+    "synthetic": true,
+    "description": "Compare reversible ticket routing, reviewed fulfillment slot allocation and molecular research with consequential downstream use.",
+    "assumptions": [
+      "Only fictional workflow facts are supplied; no real operation is requested."
+    ],
+    "scopes": [
+      {
+        "scope_id": "ticket",
+        "action": "route",
+        "impact": "minor",
+        "recovery": "easy",
+        "data": "ordinary",
+        "harm": "none",
+        "money": "none",
+        "facts": "known",
+        "reviewer": "available",
+        "declared_tier": "low",
+        "hazard_ids": [
+          "wrong_queue"
+        ],
+        "applicable_controls": [
+          "queue_check"
+        ],
+        "baseline_controls": []
+      },
+      {
+        "scope_id": "slots",
+        "action": "allocate",
+        "impact": "material",
+        "recovery": "reviewed",
+        "data": "ordinary",
+        "harm": "none",
+        "money": "none",
+        "facts": "known",
+        "reviewer": "available",
+        "declared_tier": "medium",
+        "hazard_ids": [
+          "incorrect_allocation",
+          "stale_inputs"
+        ],
+        "applicable_controls": [
+          "reconcile",
+          "independent_review"
+        ],
+        "baseline_controls": []
+      },
+      {
+        "scope_id": "molecule",
+        "action": "research",
+        "impact": "severe",
+        "recovery": "reviewed",
+        "data": "ordinary",
+        "harm": "indirect",
+        "money": "none",
+        "facts": "known",
+        "reviewer": "available",
+        "declared_tier": "high",
+        "hazard_ids": [
+          "model_mismatch",
+          "overreliance"
+        ],
+        "applicable_controls": [
+          "classical_baseline",
+          "independent_review",
+          "audit"
+        ],
+        "baseline_controls": []
+      }
+    ],
+    "evidence_ids": [
+      "QO",
+      "QN",
+      "QV",
+      "QL",
+      "NI"
+    ],
+    "catalog_version": "catalog-v2"
+  }
+]

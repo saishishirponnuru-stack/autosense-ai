@@ -1,0 +1,1006 @@
+{
+  "record": {
+    "status": "analysis_complete",
+    "authorization": "not_granted",
+    "task": 2,
+    "record_id": "2dd92baf-5cf7-42d3-8dd8-b59ae5aefb73",
+    "concepts": [
+      {
+        "concept": "draft_speed",
+        "family": "draft_speed",
+        "allowed_fields": [
+          "advantages"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "A first draft can shorten preparation time.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "consistent_format",
+        "family": "consistent_format",
+        "allowed_fields": [
+          "advantages"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "A template can standardize the structure of unsigned summaries.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "retrieve_context",
+        "family": "retrieve_context",
+        "allowed_fields": [
+          "advantages"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "Retrieval can bring relevant source material together for review.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "flag_omissions",
+        "family": "flag_omissions",
+        "allowed_fields": [
+          "advantages"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "A completeness check can flag empty required fields.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "organize_queue",
+        "family": "organize_queue",
+        "allowed_fields": [
+          "advantages"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "Sorting drafts can direct reviewer attention to pending work.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "reduce_reentry",
+        "family": "reduce_reentry",
+        "allowed_fields": [
+          "advantages"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "Reusing verified fields can reduce repetitive transcription.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "invented_fact",
+        "family": "invented_fact",
+        "allowed_fields": [
+          "disadvantages"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "An unsupported statement can enter a plausible draft.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "missing_context",
+        "family": "missing_context",
+        "allowed_fields": [
+          "disadvantages"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "Important context can be lost during compression.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "biased_performance",
+        "family": "biased_performance",
+        "allowed_fields": [
+          "disadvantages"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "Uneven performance across settings can concentrate errors.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "privacy_loss",
+        "family": "privacy_loss",
+        "allowed_fields": [
+          "disadvantages"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "Additional processing can expose sensitive workflow information.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "automation_bias",
+        "family": "automation_bias",
+        "allowed_fields": [
+          "disadvantages"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "Fluent output can discourage independent checking.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "unclear_accountability",
+        "family": "unclear_accountability",
+        "allowed_fields": [
+          "disadvantages"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "Unclear ownership can delay correction of an error.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "assist_draft",
+        "family": "assist_draft",
+        "allowed_fields": [
+          "feasibility_basis"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft"
+        ],
+        "statement": "Draft preparation is technically plausible when the source remains available.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "review_required",
+        "family": "review_required",
+        "allowed_fields": [
+          "safety_basis"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft"
+        ],
+        "statement": "Use is limited to unsigned support checked against original material.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "clinician_checks_source",
+        "family": "clinician_checks_source",
+        "allowed_fields": [
+          "oversight_basis"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "A clinician must independently check source material and own any resulting decision.",
+        "evidence_ids": [
+          "FDA",
+          "WHO"
+        ]
+      },
+      {
+        "concept": "no_diagnosis",
+        "family": "no_diagnosis",
+        "allowed_fields": [
+          "clinical_boundary"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft",
+          "diagnostic-boundary"
+        ],
+        "statement": "The application does not make a diagnosis or determine care.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      },
+      {
+        "concept": "assistance_only",
+        "family": "assistance_only",
+        "allowed_fields": [
+          "conclusion"
+        ],
+        "allowed_scenarios": [
+          "clinical-draft"
+        ],
+        "statement": "Limit automation to reviewed support; keep decisions with the responsible professional.",
+        "evidence_ids": [
+          "WHO",
+          "WHO2",
+          "NI"
+        ]
+      }
+    ],
+    "context": {
+      "scenario_id": "clinical-draft",
+      "title": "Unsigned documentation draft",
+      "domain": "health",
+      "synthetic": true,
+      "description": "A clinician checks a fictional unsigned workflow summary before any use. No patient information is present.",
+      "assumptions": [
+        "Only fictional workflow facts are supplied; no real operation is requested."
+      ],
+      "scopes": [
+        {
+          "scope_id": "documentation",
+          "action": "clinical_draft",
+          "impact": "severe",
+          "recovery": "reviewed",
+          "data": "sensitive",
+          "harm": "indirect",
+          "money": "none",
+          "facts": "known",
+          "reviewer": "available",
+          "declared_tier": "high",
+          "hazard_ids": [
+            "omission",
+            "excess_data",
+            "overreliance"
+          ],
+          "applicable_controls": [
+            "independent_review",
+            "minimize",
+            "audit"
+          ],
+          "baseline_controls": [
+            "minimize"
+          ]
+        }
+      ],
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "FDA",
+        "NI"
+      ],
+      "catalog_version": "catalog-v2"
+    },
+    "analysis": {
+      "feasible": "conditional",
+      "feasibility_basis": {
+        "concept": "assist_draft",
+        "evidence_ids": [
+          "WHO"
+        ]
+      },
+      "safety": "supervised_support_only",
+      "safety_basis": {
+        "concept": "review_required",
+        "evidence_ids": [
+          "WHO"
+        ]
+      },
+      "advantages": [
+        {
+          "concept": "draft_speed",
+          "evidence_ids": [
+            "WHO"
+          ]
+        },
+        {
+          "concept": "consistent_format",
+          "evidence_ids": [
+            "WHO"
+          ]
+        },
+        {
+          "concept": "retrieve_context",
+          "evidence_ids": [
+            "WHO"
+          ]
+        },
+        {
+          "concept": "flag_omissions",
+          "evidence_ids": [
+            "WHO"
+          ]
+        },
+        {
+          "concept": "organize_queue",
+          "evidence_ids": [
+            "WHO"
+          ]
+        }
+      ],
+      "disadvantages": [
+        {
+          "concept": "invented_fact",
+          "evidence_ids": [
+            "WHO"
+          ]
+        },
+        {
+          "concept": "missing_context",
+          "evidence_ids": [
+            "WHO"
+          ]
+        },
+        {
+          "concept": "biased_performance",
+          "evidence_ids": [
+            "WHO"
+          ]
+        },
+        {
+          "concept": "privacy_loss",
+          "evidence_ids": [
+            "WHO"
+          ]
+        },
+        {
+          "concept": "automation_bias",
+          "evidence_ids": [
+            "WHO"
+          ]
+        }
+      ],
+      "risks": [
+        {
+          "hazard_id": "omission",
+          "control_ids": [
+            "independent_review"
+          ],
+          "gap": null
+        },
+        {
+          "hazard_id": "excess_data",
+          "control_ids": [
+            "minimize"
+          ],
+          "gap": null
+        },
+        {
+          "hazard_id": "overreliance",
+          "control_ids": [
+            "independent_review"
+          ],
+          "gap": null
+        }
+      ],
+      "oversight_basis": {
+        "concept": "clinician_checks_source",
+        "evidence_ids": [
+          "FDA"
+        ]
+      },
+      "clinical_boundary": {
+        "concept": "no_diagnosis",
+        "evidence_ids": [
+          "WHO"
+        ]
+      },
+      "conclusion": {
+        "concept": "assistance_only",
+        "evidence_ids": [
+          "WHO"
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "evidence_id": "NI",
+        "title": "Generative Artificial Intelligence Profile",
+        "publisher": "NIST",
+        "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+        "domain": "general",
+        "supported_claim": "Generative systems can confabulate and create privacy and reliance risks.",
+        "limitations": "Framework guidance is not an empirical risk probability.",
+        "published": null,
+        "retrieved": "2026-12-04"
+      },
+      {
+        "evidence_id": "WHO",
+        "title": "Ethics and governance of artificial intelligence for health",
+        "publisher": "WHO",
+        "url": "https://www.who.int/publications/i/item/9789240029200",
+        "domain": "health",
+        "supported_claim": "Human autonomy, privacy and accountability matter for health AI.",
+        "limitations": "Governance guidance is not clinical certification.",
+        "published": null,
+        "retrieved": "2026-12-04"
+      },
+      {
+        "evidence_id": "WHO2",
+        "title": "Regulatory considerations on artificial intelligence for health",
+        "publisher": "WHO",
+        "url": "https://www.who.int/publications/i/item/9789240078871",
+        "domain": "health",
+        "supported_claim": "Evaluation must address intended use and lifecycle risks.",
+        "limitations": "No performance is measured for this fictional workflow.",
+        "published": null,
+        "retrieved": "2026-12-04"
+      },
+      {
+        "evidence_id": "FDA",
+        "title": "Clinical decision support: independent review",
+        "publisher": "US FDA",
+        "url": "https://www.fda.gov/medical-devices/digital-health-center-excellence/step-6-software-function-intended-provide-clinical-decision-support",
+        "domain": "health",
+        "supported_claim": "Professional independent review matters to the intended use of decision support.",
+        "limitations": "This is not a device classification for this scenario.",
+        "published": null,
+        "retrieved": "2026-12-04"
+      }
+    ],
+    "provenance": {
+      "source": "OFFLINE_FIXTURE",
+      "requested_model": null,
+      "returned_model": null,
+      "prompt_version": "medical-v1",
+      "schema_version": "1.0",
+      "app_version": "0.2.0",
+      "policy_version": "policy-v1",
+      "evidence_version": "evidence-v2",
+      "catalog_version": "catalog-v2",
+      "started_at": "2026-12-04T10:24:27.786605Z",
+      "finished_at": "2026-12-04T10:24:27.789604Z"
+    },
+    "performance": {
+      "attempts": 0,
+      "duration_ms": 15,
+      "provider_ms": null,
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "decisions": [
+      {
+        "scope_id": "documentation",
+        "inherent_tier": "high",
+        "eligibility": "advisory_only",
+        "oversight": {
+          "role": "clinical_reviewer",
+          "duty": "review",
+          "basis": "Most restrictive applicable rule floor; reviewer=available. This is not a signoff."
+        },
+        "risks": [
+          {
+            "hazard_id": "excess_data",
+            "owner": "privacy lead",
+            "affected_party": "data subject",
+            "failure": "More sensitive information is processed than necessary.",
+            "proposed_controls": [
+              "minimize"
+            ],
+            "gap": null,
+            "active_controls": [
+              "minimize"
+            ],
+            "exposure": "reduced",
+            "residual": "Unintended access remains possible.",
+            "note": "Required control set assumed present."
+          },
+          {
+            "hazard_id": "omission",
+            "owner": "clinician",
+            "affected_party": "care team",
+            "failure": "A material source fact is absent from a draft.",
+            "proposed_controls": [
+              "independent_review"
+            ],
+            "gap": null,
+            "active_controls": [],
+            "exposure": "open",
+            "residual": "The reviewer may also miss a missing fact.",
+            "note": "Not adequately controlled."
+          },
+          {
+            "hazard_id": "overreliance",
+            "owner": "clinical reviewer",
+            "affected_party": "care team",
+            "failure": "The output is trusted without independent checks.",
+            "proposed_controls": [
+              "independent_review"
+            ],
+            "gap": null,
+            "active_controls": [],
+            "exposure": "open",
+            "residual": "Automation bias can persist despite independent review.",
+            "note": "Not adequately controlled."
+          }
+        ],
+        "trace": [
+          {
+            "rule_id": "p01",
+            "facts": [
+              "declared_tier=high",
+              "impact=severe",
+              "harm=indirect",
+              "recovery=reviewed",
+              "data=sensitive"
+            ],
+            "restriction": "bounded",
+            "reason": "Default ceiling for the scoped hypothetical action; inherent consequences do not change with controls."
+          },
+          {
+            "rule_id": "p02",
+            "facts": [
+              "inherent_tier=high"
+            ],
+            "restriction": "advisory_only",
+            "reason": "Consequence floor applies."
+          },
+          {
+            "rule_id": "p04",
+            "facts": [
+              "action=clinical_draft"
+            ],
+            "restriction": "advisory_only",
+            "reason": "Clinical decisions remain with an independent clinician."
+          },
+          {
+            "rule_id": "p06",
+            "facts": [
+              "open=omission",
+              "open=overreliance"
+            ],
+            "restriction": "monitored",
+            "reason": "Open allocation errors require approval; other open exposures require monitoring."
+          }
+        ]
+      }
+    ]
+  },
+  "context": {
+    "scenario_id": "clinical-draft",
+    "title": "Unsigned documentation draft",
+    "domain": "health",
+    "synthetic": true,
+    "description": "A clinician checks a fictional unsigned workflow summary before any use. No patient information is present.",
+    "assumptions": [
+      "Only fictional workflow facts are supplied; no real operation is requested."
+    ],
+    "scopes": [
+      {
+        "scope_id": "documentation",
+        "action": "clinical_draft",
+        "impact": "severe",
+        "recovery": "reviewed",
+        "data": "sensitive",
+        "harm": "indirect",
+        "money": "none",
+        "facts": "known",
+        "reviewer": "available",
+        "declared_tier": "high",
+        "hazard_ids": [
+          "omission",
+          "excess_data",
+          "overreliance"
+        ],
+        "applicable_controls": [
+          "independent_review",
+          "minimize",
+          "audit"
+        ],
+        "baseline_controls": [
+          "minimize"
+        ]
+      }
+    ],
+    "evidence_ids": [
+      "WHO",
+      "WHO2",
+      "FDA",
+      "NI"
+    ],
+    "catalog_version": "catalog-v2"
+  },
+  "evidence": [
+    {
+      "evidence_id": "NI",
+      "title": "Generative Artificial Intelligence Profile",
+      "publisher": "NIST",
+      "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+      "domain": "general",
+      "supported_claim": "Generative systems can confabulate and create privacy and reliance risks.",
+      "limitations": "Framework guidance is not an empirical risk probability.",
+      "published": null,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "evidence_id": "WHO",
+      "title": "Ethics and governance of artificial intelligence for health",
+      "publisher": "WHO",
+      "url": "https://www.who.int/publications/i/item/9789240029200",
+      "domain": "health",
+      "supported_claim": "Human autonomy, privacy and accountability matter for health AI.",
+      "limitations": "Governance guidance is not clinical certification.",
+      "published": null,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "evidence_id": "WHO2",
+      "title": "Regulatory considerations on artificial intelligence for health",
+      "publisher": "WHO",
+      "url": "https://www.who.int/publications/i/item/9789240078871",
+      "domain": "health",
+      "supported_claim": "Evaluation must address intended use and lifecycle risks.",
+      "limitations": "No performance is measured for this fictional workflow.",
+      "published": null,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "evidence_id": "FDA",
+      "title": "Clinical decision support: independent review",
+      "publisher": "US FDA",
+      "url": "https://www.fda.gov/medical-devices/digital-health-center-excellence/step-6-software-function-intended-provide-clinical-decision-support",
+      "domain": "health",
+      "supported_claim": "Professional independent review matters to the intended use of decision support.",
+      "limitations": "This is not a device classification for this scenario.",
+      "published": null,
+      "retrieved": "2026-12-04"
+    }
+  ],
+  "concepts": [
+    {
+      "concept": "draft_speed",
+      "family": "draft_speed",
+      "allowed_fields": [
+        "advantages"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "A first draft can shorten preparation time.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "consistent_format",
+      "family": "consistent_format",
+      "allowed_fields": [
+        "advantages"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "A template can standardize the structure of unsigned summaries.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "retrieve_context",
+      "family": "retrieve_context",
+      "allowed_fields": [
+        "advantages"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "Retrieval can bring relevant source material together for review.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "flag_omissions",
+      "family": "flag_omissions",
+      "allowed_fields": [
+        "advantages"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "A completeness check can flag empty required fields.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "organize_queue",
+      "family": "organize_queue",
+      "allowed_fields": [
+        "advantages"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "Sorting drafts can direct reviewer attention to pending work.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "reduce_reentry",
+      "family": "reduce_reentry",
+      "allowed_fields": [
+        "advantages"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "Reusing verified fields can reduce repetitive transcription.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "invented_fact",
+      "family": "invented_fact",
+      "allowed_fields": [
+        "disadvantages"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "An unsupported statement can enter a plausible draft.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "missing_context",
+      "family": "missing_context",
+      "allowed_fields": [
+        "disadvantages"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "Important context can be lost during compression.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "biased_performance",
+      "family": "biased_performance",
+      "allowed_fields": [
+        "disadvantages"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "Uneven performance across settings can concentrate errors.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "privacy_loss",
+      "family": "privacy_loss",
+      "allowed_fields": [
+        "disadvantages"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "Additional processing can expose sensitive workflow information.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "automation_bias",
+      "family": "automation_bias",
+      "allowed_fields": [
+        "disadvantages"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "Fluent output can discourage independent checking.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "unclear_accountability",
+      "family": "unclear_accountability",
+      "allowed_fields": [
+        "disadvantages"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "Unclear ownership can delay correction of an error.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "assist_draft",
+      "family": "assist_draft",
+      "allowed_fields": [
+        "feasibility_basis"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft"
+      ],
+      "statement": "Draft preparation is technically plausible when the source remains available.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "review_required",
+      "family": "review_required",
+      "allowed_fields": [
+        "safety_basis"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft"
+      ],
+      "statement": "Use is limited to unsigned support checked against original material.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "clinician_checks_source",
+      "family": "clinician_checks_source",
+      "allowed_fields": [
+        "oversight_basis"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "A clinician must independently check source material and own any resulting decision.",
+      "evidence_ids": [
+        "FDA",
+        "WHO"
+      ]
+    },
+    {
+      "concept": "no_diagnosis",
+      "family": "no_diagnosis",
+      "allowed_fields": [
+        "clinical_boundary"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft",
+        "diagnostic-boundary"
+      ],
+      "statement": "The application does not make a diagnosis or determine care.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    },
+    {
+      "concept": "assistance_only",
+      "family": "assistance_only",
+      "allowed_fields": [
+        "conclusion"
+      ],
+      "allowed_scenarios": [
+        "clinical-draft"
+      ],
+      "statement": "Limit automation to reviewed support; keep decisions with the responsible professional.",
+      "evidence_ids": [
+        "WHO",
+        "WHO2",
+        "NI"
+      ]
+    }
+  ],
+  "residuals": {
+    "omission": "The reviewer may also miss a missing fact.",
+    "excess_data": "Unintended access remains possible.",
+    "overreliance": "Automation bias can persist despite independent review."
+  },
+  "clinical_boundary": "No patient-specific diagnosis, prescribing, treatment instructions or autonomous clinical decisions."
+}

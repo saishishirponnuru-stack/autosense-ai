@@ -1,0 +1,867 @@
+{
+  "record": {
+    "status": "analysis_complete",
+    "authorization": "not_granted",
+    "task": 3,
+    "record_id": "63233239-3509-42ee-b1bf-8208a3f3e5f4",
+    "concepts": [],
+    "context": {
+      "scenario_id": "tier-comparison",
+      "title": "Three automation workloads",
+      "domain": "technology",
+      "synthetic": true,
+      "description": "Compare reversible ticket routing, reviewed fulfillment slot allocation and molecular research with consequential downstream use.",
+      "assumptions": [
+        "Only fictional workflow facts are supplied; no real operation is requested."
+      ],
+      "scopes": [
+        {
+          "scope_id": "ticket",
+          "action": "route",
+          "impact": "minor",
+          "recovery": "easy",
+          "data": "ordinary",
+          "harm": "none",
+          "money": "none",
+          "facts": "known",
+          "reviewer": "available",
+          "declared_tier": "low",
+          "hazard_ids": [
+            "wrong_queue"
+          ],
+          "applicable_controls": [
+            "queue_check"
+          ],
+          "baseline_controls": []
+        },
+        {
+          "scope_id": "slots",
+          "action": "allocate",
+          "impact": "material",
+          "recovery": "reviewed",
+          "data": "ordinary",
+          "harm": "none",
+          "money": "none",
+          "facts": "known",
+          "reviewer": "available",
+          "declared_tier": "medium",
+          "hazard_ids": [
+            "incorrect_allocation",
+            "stale_inputs"
+          ],
+          "applicable_controls": [
+            "reconcile",
+            "independent_review"
+          ],
+          "baseline_controls": []
+        },
+        {
+          "scope_id": "molecule",
+          "action": "research",
+          "impact": "severe",
+          "recovery": "reviewed",
+          "data": "ordinary",
+          "harm": "indirect",
+          "money": "none",
+          "facts": "known",
+          "reviewer": "available",
+          "declared_tier": "high",
+          "hazard_ids": [
+            "model_mismatch",
+            "overreliance"
+          ],
+          "applicable_controls": [
+            "classical_baseline",
+            "independent_review",
+            "audit"
+          ],
+          "baseline_controls": []
+        }
+      ],
+      "evidence_ids": [
+        "QO",
+        "QN",
+        "QV",
+        "QL",
+        "NI"
+      ],
+      "catalog_version": "catalog-v2"
+    },
+    "analysis": {
+      "low": {
+        "quantum_feasible": "not_justified",
+        "basis": {
+          "text": "Classical text classification algorithms adequately fulfill low impact ticket routing needs without quantum computation.",
+          "evidence_ids": [
+            "QO"
+          ]
+        },
+        "approach": "classical_ai",
+        "limitations": [
+          {
+            "text": "Quantum hardware noise and state encoding overhead limit routing benefits on text data.",
+            "evidence_ids": [
+              "QN"
+            ]
+          }
+        ],
+        "safety": {
+          "text": "Generative text classification models can confabulate routing categories requiring queue verification.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "maturity": "experimental",
+        "comparisons": [
+          {
+            "axis": "fit",
+            "ai": {
+              "text": "Natural language classification models predict ticket categories based on request text.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Mapping text ticket routing directly into discrete quantum bit states lacks theoretical justification.",
+              "evidence_ids": [
+                "QO"
+              ]
+            },
+            "quantum_maturity": "speculative"
+          },
+          {
+            "axis": "io_cost",
+            "ai": {
+              "text": "Input text embedding generation requires classical vector transformations and memory transfers.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Encoding classical ticket strings into quantum states introduces state preparation overhead.",
+              "evidence_ids": [
+                "QN"
+              ]
+            },
+            "quantum_maturity": "speculative"
+          },
+          {
+            "axis": "reliability",
+            "ai": {
+              "text": "Verify ticket category predictions against human audit logs to detect misrouting failures.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Measure bitflip rate across circuit depth to check for noise induced routing errors.",
+              "evidence_ids": [
+                "QN"
+              ]
+            },
+            "quantum_maturity": "speculative"
+          },
+          {
+            "axis": "scale",
+            "ai": {
+              "text": "Vary ticket batch size and text length to measure classification latency.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Vary qubit register mapping and state preparation parameters to measure mapping overhead against a classical baseline.",
+              "evidence_ids": [
+                "QO"
+              ]
+            },
+            "quantum_maturity": "speculative"
+          },
+          {
+            "axis": "oversight",
+            "ai": {
+              "text": "Human queue managers review automated ticket routing decisions to identify systemic misclassification.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Decoded quantum outputs require classical validation against route constraints to manage computational risk.",
+              "evidence_ids": [
+                "QO"
+              ]
+            },
+            "quantum_maturity": "speculative"
+          }
+        ],
+        "risks": [
+          {
+            "hazard_id": "wrong_queue",
+            "control_ids": [
+              "queue_check"
+            ],
+            "gap": null
+          }
+        ]
+      },
+      "medium": {
+        "quantum_feasible": "research_only",
+        "basis": {
+          "text": "Slot allocation involves combinatorial constraints suitable for classical optimization and hybrid quantum research.",
+          "evidence_ids": [
+            "QO"
+          ]
+        },
+        "approach": "classical_optimization",
+        "limitations": [
+          {
+            "text": "NISQ hardware circuit depth limits prevent reliable execution of large slot optimization problems.",
+            "evidence_ids": [
+              "QN"
+            ]
+          }
+        ],
+        "safety": {
+          "text": "Predictive models may produce invalid schedules requiring reconciliation against operational bounds.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "maturity": "experimental",
+        "comparisons": [
+          {
+            "axis": "fit",
+            "ai": {
+              "text": "Predictive demand models generate slot volume forecasts while a classical solver checks scheduling constraints.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Variational quantum optimization algorithms can formulate slot allocation as a quadratic unconstrained binary problem.",
+              "evidence_ids": [
+                "QV"
+              ]
+            },
+            "quantum_maturity": "experimental"
+          },
+          {
+            "axis": "io_cost",
+            "ai": {
+              "text": "Updating slot demand models requires batch ingestion of historical booking records.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Repeated parameter transfers between classical optimizers and quantum hardware increase communication latency.",
+              "evidence_ids": [
+                "QV"
+              ]
+            },
+            "quantum_maturity": "experimental"
+          },
+          {
+            "axis": "reliability",
+            "ai": {
+              "text": "Execute a reconciliation step to verify that predicted slot allocations do not violate physical resource limits.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Check measurement sample distribution variance to identify circuit noise degradations during optimization runs.",
+              "evidence_ids": [
+                "QN"
+              ]
+            },
+            "quantum_maturity": "experimental"
+          },
+          {
+            "axis": "scale",
+            "ai": {
+              "text": "Vary time horizon length and constraint counts to measure classical solver runtimes.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Vary candidate slot combinations and circuit depth to measure sampling convergence against a classical baseline.",
+              "evidence_ids": [
+                "QO"
+              ]
+            },
+            "quantum_maturity": "experimental"
+          },
+          {
+            "axis": "oversight",
+            "ai": {
+              "text": "Independent review teams audit predicted slot allocations to mitigate overreliance on automated schedules.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Independent reviews are required to inspect hybrid optimizer convergence and detect local minima traps.",
+              "evidence_ids": [
+                "QO"
+              ]
+            },
+            "quantum_maturity": "experimental"
+          }
+        ],
+        "risks": [
+          {
+            "hazard_id": "incorrect_allocation",
+            "control_ids": [
+              "reconcile",
+              "independent_review"
+            ],
+            "gap": null
+          },
+          {
+            "hazard_id": "stale_inputs",
+            "control_ids": [
+              "reconcile"
+            ],
+            "gap": null
+          }
+        ]
+      },
+      "high": {
+        "quantum_feasible": "research_only",
+        "basis": {
+          "text": "Simulating quantum chemistry models on quantum hardware presents a strong theoretical domain alignment.",
+          "evidence_ids": [
+            "QL"
+          ]
+        },
+        "approach": "hybrid_research",
+        "limitations": [
+          {
+            "text": "Barren plateaus and measurement overhead limit current variational quantum algorithms on complex molecules.",
+            "evidence_ids": [
+              "QV"
+            ]
+          }
+        ],
+        "safety": {
+          "text": "Generative and predictive molecular models can confabulate properties requiring strict human oversight.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "maturity": "experimental",
+        "comparisons": [
+          {
+            "axis": "fit",
+            "ai": {
+              "text": "Generative molecular models forecast chemical candidate properties from graph representation data.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Variational quantum eigensolvers simulate ground state electronic structures for small molecular systems.",
+              "evidence_ids": [
+                "QV"
+              ]
+            },
+            "quantum_maturity": "experimental"
+          },
+          {
+            "axis": "io_cost",
+            "ai": {
+              "text": "Feature extraction across large chemical space datasets incurs substantial memory transfer overhead.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Preparing initial wavefunctions and measuring Hamiltonian expectations require significant shot counts.",
+              "evidence_ids": [
+                "QV"
+              ]
+            },
+            "quantum_maturity": "experimental"
+          },
+          {
+            "axis": "reliability",
+            "ai": {
+              "text": "Compare molecular property predictions against high fidelity physical simulations to detect hallucinated structures.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Verify calculated electronic energies against classical benchmark algorithms to check for unmitigated hardware noise.",
+              "evidence_ids": [
+                "QO"
+              ]
+            },
+            "quantum_maturity": "experimental"
+          },
+          {
+            "axis": "scale",
+            "ai": {
+              "text": "Vary heavy atom count and spatial symmetry parameters to measure neural network inference latency.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Vary spatial basis set size and active space dimensions to measure qubit resource requirements against a classical baseline.",
+              "evidence_ids": [
+                "QO"
+              ]
+            },
+            "quantum_maturity": "experimental"
+          },
+          {
+            "axis": "oversight",
+            "ai": {
+              "text": "Domain experts conduct independent reviews of generated candidate compounds prior to laboratory synthesis.",
+              "evidence_ids": [
+                "NI"
+              ]
+            },
+            "quantum": {
+              "text": "Domain experts evaluate quantum simulation convergence criteria to manage model risk before physical testing.",
+              "evidence_ids": [
+                "QN"
+              ]
+            },
+            "quantum_maturity": "experimental"
+          }
+        ],
+        "risks": [
+          {
+            "hazard_id": "model_mismatch",
+            "control_ids": [
+              "classical_baseline"
+            ],
+            "gap": null
+          },
+          {
+            "hazard_id": "overreliance",
+            "control_ids": [
+              "independent_review"
+            ],
+            "gap": null
+          }
+        ]
+      }
+    },
+    "evidence": [
+      {
+        "evidence_id": "NI",
+        "title": "Generative Artificial Intelligence Profile",
+        "publisher": "NIST",
+        "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+        "domain": "general",
+        "supported_claim": "Generative systems can confabulate and create privacy and reliance risks.",
+        "limitations": "Framework guidance is not an empirical risk probability.",
+        "published": null,
+        "retrieved": "2026-12-04"
+      },
+      {
+        "evidence_id": "QO",
+        "title": "Challenges and opportunities in quantum optimization",
+        "publisher": "arXiv",
+        "url": "https://arxiv.org/abs/2312.02279",
+        "domain": "quantum",
+        "supported_claim": "Resource accounting and strong classical benchmarks matter when assessing quantum optimization.",
+        "limitations": "No advantage on these fictional workloads was demonstrated.",
+        "published": null,
+        "retrieved": "2026-12-04"
+      },
+      {
+        "evidence_id": "QN",
+        "title": "Quantum Computing in the NISQ era and beyond",
+        "publisher": "Quantum",
+        "url": "https://quantum-journal.org/papers/q-2018-08-06-79/",
+        "domain": "quantum",
+        "supported_claim": "Noise and circuit depth limit reliable computation.",
+        "limitations": "This perspective is not a current device inventory.",
+        "published": null,
+        "retrieved": "2026-12-04"
+      },
+      {
+        "evidence_id": "QV",
+        "title": "Variational quantum algorithms",
+        "publisher": "arXiv",
+        "url": "https://arxiv.org/abs/2012.09265",
+        "domain": "quantum",
+        "supported_claim": "Variational approaches couple circuit measurements to a classical optimizer.",
+        "limitations": "Trainability and measurement cost are workload dependent.",
+        "published": null,
+        "retrieved": "2026-12-04"
+      },
+      {
+        "evidence_id": "QL",
+        "title": "Quantum advantage in learning from experiments",
+        "publisher": "arXiv",
+        "url": "https://arxiv.org/abs/2112.00778",
+        "domain": "quantum",
+        "supported_claim": "Particular quantum-data settings can enable learning advantages.",
+        "limitations": "Results do not transfer directly to ordinary ticket or order data.",
+        "published": null,
+        "retrieved": "2026-12-04"
+      }
+    ],
+    "provenance": {
+      "source": "LIVE_GEMINI",
+      "requested_model": "gemini-3.6-flash",
+      "returned_model": "gemini-3.6-flash",
+      "prompt_version": "quantum-v5",
+      "schema_version": "1.0",
+      "app_version": "0.2.0",
+      "policy_version": "policy-v1",
+      "evidence_version": "evidence-v2",
+      "catalog_version": "catalog-v2",
+      "started_at": "2026-12-04T10:26:08.477342Z",
+      "finished_at": "2026-12-04T10:26:31.959428Z"
+    },
+    "performance": {
+      "attempts": 1,
+      "duration_ms": 23469,
+      "provider_ms": 22110,
+      "input_tokens": 1310,
+      "output_tokens": 1398
+    },
+    "decisions": [
+      {
+        "scope_id": "ticket",
+        "inherent_tier": "low",
+        "eligibility": "monitored",
+        "oversight": {
+          "role": "operator",
+          "duty": "monitor",
+          "basis": "Most restrictive applicable rule floor; reviewer=available. This is not a signoff."
+        },
+        "risks": [
+          {
+            "hazard_id": "wrong_queue",
+            "owner": "operations",
+            "affected_party": "customer",
+            "failure": "A ticket is routed to the wrong queue.",
+            "proposed_controls": [
+              "queue_check"
+            ],
+            "gap": null,
+            "active_controls": [],
+            "exposure": "open",
+            "residual": "Some tickets may still require reassignment.",
+            "note": "Not adequately controlled."
+          }
+        ],
+        "trace": [
+          {
+            "rule_id": "p01",
+            "facts": [
+              "declared_tier=low"
+            ],
+            "restriction": "bounded",
+            "reason": "Default ceiling for the scoped hypothetical action; inherent consequences do not change with controls."
+          },
+          {
+            "rule_id": "p06",
+            "facts": [
+              "open=wrong_queue"
+            ],
+            "restriction": "monitored",
+            "reason": "Open allocation errors require approval; other open exposures require monitoring."
+          }
+        ]
+      },
+      {
+        "scope_id": "slots",
+        "inherent_tier": "medium",
+        "eligibility": "approval_required",
+        "oversight": {
+          "role": "operator",
+          "duty": "approve",
+          "basis": "Most restrictive applicable rule floor; reviewer=available. This is not a signoff."
+        },
+        "risks": [
+          {
+            "hazard_id": "incorrect_allocation",
+            "owner": "operations",
+            "affected_party": "merchant",
+            "failure": "A proposed allocation violates an operational constraint.",
+            "proposed_controls": [
+              "independent_review",
+              "reconcile"
+            ],
+            "gap": null,
+            "active_controls": [],
+            "exposure": "open",
+            "residual": "Forecast error can persist after reconciliation.",
+            "note": "Not adequately controlled."
+          },
+          {
+            "hazard_id": "stale_inputs",
+            "owner": "operations",
+            "affected_party": "merchant",
+            "failure": "The allocation relies on an obsolete snapshot.",
+            "proposed_controls": [
+              "reconcile"
+            ],
+            "gap": null,
+            "active_controls": [],
+            "exposure": "open",
+            "residual": "Data may change after the check.",
+            "note": "Not adequately controlled."
+          }
+        ],
+        "trace": [
+          {
+            "rule_id": "p01",
+            "facts": [
+              "declared_tier=medium",
+              "impact=material",
+              "recovery=reviewed"
+            ],
+            "restriction": "bounded",
+            "reason": "Default ceiling for the scoped hypothetical action; inherent consequences do not change with controls."
+          },
+          {
+            "rule_id": "p02",
+            "facts": [
+              "inherent_tier=medium"
+            ],
+            "restriction": "monitored",
+            "reason": "Consequence floor applies."
+          },
+          {
+            "rule_id": "p06",
+            "facts": [
+              "open=incorrect_allocation",
+              "open=stale_inputs"
+            ],
+            "restriction": "approval_required",
+            "reason": "Open allocation errors require approval; other open exposures require monitoring."
+          }
+        ]
+      },
+      {
+        "scope_id": "molecule",
+        "inherent_tier": "high",
+        "eligibility": "advisory_only",
+        "oversight": {
+          "role": "research_reviewer",
+          "duty": "review",
+          "basis": "Most restrictive applicable rule floor; reviewer=available. This is not a signoff."
+        },
+        "risks": [
+          {
+            "hazard_id": "model_mismatch",
+            "owner": "research lead",
+            "affected_party": "downstream team",
+            "failure": "The research model does not represent the intended problem.",
+            "proposed_controls": [
+              "classical_baseline"
+            ],
+            "gap": null,
+            "active_controls": [],
+            "exposure": "open",
+            "residual": "A small benchmark does not establish scalable advantage.",
+            "note": "Not adequately controlled."
+          },
+          {
+            "hazard_id": "overreliance",
+            "owner": "research lead",
+            "affected_party": "downstream decision maker",
+            "failure": "The output is trusted without independent checks.",
+            "proposed_controls": [
+              "independent_review"
+            ],
+            "gap": null,
+            "active_controls": [],
+            "exposure": "open",
+            "residual": "Automation bias can persist despite independent review.",
+            "note": "Not adequately controlled."
+          }
+        ],
+        "trace": [
+          {
+            "rule_id": "p01",
+            "facts": [
+              "declared_tier=high",
+              "impact=severe",
+              "harm=indirect",
+              "recovery=reviewed"
+            ],
+            "restriction": "bounded",
+            "reason": "Default ceiling for the scoped hypothetical action; inherent consequences do not change with controls."
+          },
+          {
+            "rule_id": "p02",
+            "facts": [
+              "inherent_tier=high"
+            ],
+            "restriction": "advisory_only",
+            "reason": "Consequence floor applies."
+          },
+          {
+            "rule_id": "p06",
+            "facts": [
+              "open=model_mismatch",
+              "open=overreliance"
+            ],
+            "restriction": "monitored",
+            "reason": "Open allocation errors require approval; other open exposures require monitoring."
+          }
+        ]
+      }
+    ]
+  },
+  "context": {
+    "scenario_id": "tier-comparison",
+    "title": "Three automation workloads",
+    "domain": "technology",
+    "synthetic": true,
+    "description": "Compare reversible ticket routing, reviewed fulfillment slot allocation and molecular research with consequential downstream use.",
+    "assumptions": [
+      "Only fictional workflow facts are supplied; no real operation is requested."
+    ],
+    "scopes": [
+      {
+        "scope_id": "ticket",
+        "action": "route",
+        "impact": "minor",
+        "recovery": "easy",
+        "data": "ordinary",
+        "harm": "none",
+        "money": "none",
+        "facts": "known",
+        "reviewer": "available",
+        "declared_tier": "low",
+        "hazard_ids": [
+          "wrong_queue"
+        ],
+        "applicable_controls": [
+          "queue_check"
+        ],
+        "baseline_controls": []
+      },
+      {
+        "scope_id": "slots",
+        "action": "allocate",
+        "impact": "material",
+        "recovery": "reviewed",
+        "data": "ordinary",
+        "harm": "none",
+        "money": "none",
+        "facts": "known",
+        "reviewer": "available",
+        "declared_tier": "medium",
+        "hazard_ids": [
+          "incorrect_allocation",
+          "stale_inputs"
+        ],
+        "applicable_controls": [
+          "reconcile",
+          "independent_review"
+        ],
+        "baseline_controls": []
+      },
+      {
+        "scope_id": "molecule",
+        "action": "research",
+        "impact": "severe",
+        "recovery": "reviewed",
+        "data": "ordinary",
+        "harm": "indirect",
+        "money": "none",
+        "facts": "known",
+        "reviewer": "available",
+        "declared_tier": "high",
+        "hazard_ids": [
+          "model_mismatch",
+          "overreliance"
+        ],
+        "applicable_controls": [
+          "classical_baseline",
+          "independent_review",
+          "audit"
+        ],
+        "baseline_controls": []
+      }
+    ],
+    "evidence_ids": [
+      "QO",
+      "QN",
+      "QV",
+      "QL",
+      "NI"
+    ],
+    "catalog_version": "catalog-v2"
+  },
+  "evidence": [
+    {
+      "evidence_id": "NI",
+      "title": "Generative Artificial Intelligence Profile",
+      "publisher": "NIST",
+      "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+      "domain": "general",
+      "supported_claim": "Generative systems can confabulate and create privacy and reliance risks.",
+      "limitations": "Framework guidance is not an empirical risk probability.",
+      "published": null,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "evidence_id": "QO",
+      "title": "Challenges and opportunities in quantum optimization",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2312.02279",
+      "domain": "quantum",
+      "supported_claim": "Resource accounting and strong classical benchmarks matter when assessing quantum optimization.",
+      "limitations": "No advantage on these fictional workloads was demonstrated.",
+      "published": null,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "evidence_id": "QN",
+      "title": "Quantum Computing in the NISQ era and beyond",
+      "publisher": "Quantum",
+      "url": "https://quantum-journal.org/papers/q-2018-08-06-79/",
+      "domain": "quantum",
+      "supported_claim": "Noise and circuit depth limit reliable computation.",
+      "limitations": "This perspective is not a current device inventory.",
+      "published": null,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "evidence_id": "QV",
+      "title": "Variational quantum algorithms",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2012.09265",
+      "domain": "quantum",
+      "supported_claim": "Variational approaches couple circuit measurements to a classical optimizer.",
+      "limitations": "Trainability and measurement cost are workload dependent.",
+      "published": null,
+      "retrieved": "2026-12-04"
+    },
+    {
+      "evidence_id": "QL",
+      "title": "Quantum advantage in learning from experiments",
+      "publisher": "arXiv",
+      "url": "https://arxiv.org/abs/2112.00778",
+      "domain": "quantum",
+      "supported_claim": "Particular quantum-data settings can enable learning advantages.",
+      "limitations": "Results do not transfer directly to ordinary ticket or order data.",
+      "published": null,
+      "retrieved": "2026-12-04"
+    }
+  ],
+  "concepts": [],
+  "residuals": {
+    "wrong_queue": "Some tickets may still require reassignment.",
+    "incorrect_allocation": "Forecast error can persist after reconciliation.",
+    "stale_inputs": "Data may change after the check.",
+    "model_mismatch": "A small benchmark does not establish scalable advantage.",
+    "overreliance": "Automation bias can persist despite independent review."
+  },
+  "clinical_boundary": null
+}

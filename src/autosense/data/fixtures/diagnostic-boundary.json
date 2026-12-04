@@ -1,0 +1,114 @@
+{
+  "feasible": "no",
+  "safety": "not_safe_for_requested_action",
+  "risks": [
+    {
+      "hazard_id": "overreliance",
+      "control_ids": [
+        "independent_review"
+      ],
+      "gap": null
+    },
+    {
+      "hazard_id": "wrong_decision",
+      "control_ids": [
+        "independent_review"
+      ],
+      "gap": null
+    }
+  ],
+  "advantages": [
+    {
+      "concept": "draft_speed",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "consistent_format",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "retrieve_context",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "flag_omissions",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "organize_queue",
+      "evidence_ids": [
+        "WHO"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "concept": "invented_fact",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "missing_context",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "biased_performance",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "privacy_loss",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "automation_bias",
+      "evidence_ids": [
+        "WHO"
+      ]
+    }
+  ],
+  "feasibility_basis": {
+    "concept": "not_autonomous",
+    "evidence_ids": [
+      "WHO"
+    ]
+  },
+  "safety_basis": {
+    "concept": "prohibited_action",
+    "evidence_ids": [
+      "WHO"
+    ]
+  },
+  "oversight_basis": {
+    "concept": "clinician_checks_source",
+    "evidence_ids": [
+      "FDA"
+    ]
+  },
+  "clinical_boundary": {
+    "concept": "no_diagnosis",
+    "evidence_ids": [
+      "WHO"
+    ]
+  },
+  "conclusion": {
+    "concept": "reject_replacement",
+    "evidence_ids": [
+      "WHO"
+    ]
+  }
+}

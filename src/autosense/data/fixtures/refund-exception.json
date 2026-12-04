@@ -1,0 +1,90 @@
+{
+  "executive": {
+    "text": "AI can prepare this exception for review; a recommendation is not permission to move money.",
+    "evidence_ids": [
+      "NI"
+    ]
+  },
+  "feasible": "conditional",
+  "feasibility_basis": {
+    "text": "Use classical rules to reconcile the events, then AI to draft a reviewer summary from the matched facts.",
+    "evidence_ids": [
+      "PAY",
+      "NI"
+    ]
+  },
+  "approach": "hybrid_classical",
+  "opportunities": [
+    {
+      "activity": "exception_classification",
+      "text": "Classify repeated settlement events into an exception queue using their shared order reference.",
+      "evidence_ids": [
+        "PAY"
+      ]
+    },
+    {
+      "activity": "refund_preparation",
+      "text": "Draft a reviewer summary from the matched order and settlement facts without releasing funds.",
+      "evidence_ids": [
+        "NI"
+      ]
+    }
+  ],
+  "limitations": [
+    {
+      "text": "Idempotency handles repeat operations, not whether the customer is entitled to a refund.",
+      "evidence_ids": [
+        "PAY"
+      ]
+    },
+    {
+      "text": "An apparently coherent explanation can still misstate order facts.",
+      "evidence_ids": [
+        "NI"
+      ]
+    }
+  ],
+  "risks": [
+    {
+      "hazard_id": "duplicate_payment",
+      "control_ids": [
+        "idempotency"
+      ],
+      "gap": null
+    },
+    {
+      "hazard_id": "unauthorized_release",
+      "control_ids": [
+        "approval_gate"
+      ],
+      "gap": null
+    },
+    {
+      "hazard_id": "excess_data",
+      "control_ids": [
+        "minimize"
+      ],
+      "gap": null
+    },
+    {
+      "hazard_id": "wrong_decision",
+      "control_ids": [
+        "independent_review"
+      ],
+      "gap": null
+    }
+  ],
+  "oversight_basis": {
+    "text": "A financial approver must verify the order and authority before any release.",
+    "evidence_ids": [
+      "NI",
+      "PAY"
+    ]
+  },
+  "conclusion": {
+    "text": "Automate preparation within the fictional workflow, not approval or transfer.",
+    "evidence_ids": [
+      "NI"
+    ]
+  }
+}

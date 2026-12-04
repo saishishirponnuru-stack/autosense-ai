@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.1",
+  "run_id": "95cd5e8c-47d1-414b-9452-654c0d12e42c",
+  "mode": "live",
+  "requested_tasks": [
+    1,
+    2,
+    3
+  ],
+  "started_at": "2026-12-04T10:17:37.240199Z",
+  "finished_at": "2026-12-04T10:18:23.781740Z",
+  "outcomes": [
+    {
+      "task": 1,
+      "scenario_id": "refund-exception",
+      "status": "success",
+      "record_id": "44a0aee7-3092-4216-bdc6-7d9a9192c507",
+      "error": null,
+      "files": {
+        "task-1-commerce.json": "ebe528db66285cced6ec1a45e8aa6ae03f55055831af923663f811100f9d206e",
+        "task-1-commerce.md": "a6b65e0b420cf265ea9a558bf135dbaa0411b004e38639e8451cac6bd2794a7f",
+        "task-1-commerce.txt": "6a87e3529d4471bec8af95a31e5bd511ce29d22c863575ddcf9bb19491bd6b37"
+      }
+    },
+    {
+      "task": 2,
+      "scenario_id": "clinical-draft",
+      "status": "success",
+      "record_id": "274a8ff8-c565-4781-a8c3-045d9c3f02d5",
+      "error": null,
+      "files": {
+        "task-2-medical.json": "9d5e5382a70136c23727ea35274bdcd51d34d0834d7e4b838f9b79c261525f94",
+        "task-2-medical.md": "3b962dc67e76bd18dc64c4ab0d70145313edd24f5d2906d4ced518576f86f2f8",
+        "task-2-medical.txt": "2b2a579644a50c820a108feafd5822800632d4f11a4a96a3981419a29f354472"
+      }
+    },
+    {
+      "task": 3,
+      "scenario_id": "tier-comparison",
+      "status": "success",
+      "record_id": "329f55bd-7adc-4ac7-9918-69ad207c3b7a",
+      "error": null,
+      "files": {
+        "task-3-quantum.json": "a90b2bf085676b261442f556ce8164a2e933c9c630277475043a2ce381191d22",
+        "task-3-quantum.md": "ee72790707353b343c354cb66bdfb30ea68d621bfa8e3d7b7025601a265b7aef",
+        "task-3-quantum.txt": "e4f650bad3b1a4f563bff191b980f1f7a7d9d2ce8001932b7a74fa541ce4ed55"
+      }
+    }
+  ]
+}

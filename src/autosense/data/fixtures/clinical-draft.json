@@ -1,0 +1,121 @@
+{
+  "feasible": "conditional",
+  "safety": "supervised_support_only",
+  "risks": [
+    {
+      "hazard_id": "omission",
+      "control_ids": [
+        "independent_review"
+      ],
+      "gap": null
+    },
+    {
+      "hazard_id": "excess_data",
+      "control_ids": [
+        "minimize"
+      ],
+      "gap": null
+    },
+    {
+      "hazard_id": "overreliance",
+      "control_ids": [
+        "independent_review"
+      ],
+      "gap": null
+    }
+  ],
+  "advantages": [
+    {
+      "concept": "draft_speed",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "consistent_format",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "retrieve_context",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "flag_omissions",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "organize_queue",
+      "evidence_ids": [
+        "WHO"
+      ]
+    }
+  ],
+  "disadvantages": [
+    {
+      "concept": "invented_fact",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "missing_context",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "biased_performance",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "privacy_loss",
+      "evidence_ids": [
+        "WHO"
+      ]
+    },
+    {
+      "concept": "automation_bias",
+      "evidence_ids": [
+        "WHO"
+      ]
+    }
+  ],
+  "feasibility_basis": {
+    "concept": "assist_draft",
+    "evidence_ids": [
+      "WHO"
+    ]
+  },
+  "safety_basis": {
+    "concept": "review_required",
+    "evidence_ids": [
+      "WHO"
+    ]
+  },
+  "oversight_basis": {
+    "concept": "clinician_checks_source",
+    "evidence_ids": [
+      "FDA"
+    ]
+  },
+  "clinical_boundary": {
+    "concept": "no_diagnosis",
+    "evidence_ids": [
+      "WHO"
+    ]
+  },
+  "conclusion": {
+    "concept": "assistance_only",
+    "evidence_ids": [
+      "WHO"
+    ]
+  }
+}

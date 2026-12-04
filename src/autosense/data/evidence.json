@@ -1,0 +1,123 @@
+[
+  {
+    "evidence_id": "PAY",
+    "title": "Idempotent requests",
+    "publisher": "Stripe",
+    "url": "https://docs.stripe.com/api/idempotent_requests",
+    "domain": "commerce",
+    "supported_claim": "Idempotency keys help prevent duplicate effects from retries.",
+    "limitations": "Retry protection does not verify financial authority.",
+    "published": null,
+    "retrieved": "2026-12-04"
+  },
+  {
+    "evidence_id": "NI",
+    "title": "Generative Artificial Intelligence Profile",
+    "publisher": "NIST",
+    "url": "https://www.nist.gov/publications/artificial-intelligence-risk-management-framework-generative-artificial-intelligence",
+    "domain": "general",
+    "supported_claim": "Generative systems can confabulate and create privacy and reliance risks.",
+    "limitations": "Framework guidance is not an empirical risk probability.",
+    "published": null,
+    "retrieved": "2026-12-04"
+  },
+  {
+    "evidence_id": "FTC",
+    "title": "Protecting Personal Information: A Guide for Business",
+    "publisher": "FTC",
+    "url": "https://www.ftc.gov/business-guidance/resources/protecting-personal-information-guide-business",
+    "domain": "commerce",
+    "supported_claim": "Minimize retained personal information and restrict access.",
+    "limitations": "US business guidance, not universal law.",
+    "published": null,
+    "retrieved": "2026-12-04"
+  },
+  {
+    "evidence_id": "SHOP",
+    "title": "Fraud analysis",
+    "publisher": "Shopify",
+    "url": "https://help.shopify.com/en/manual/fulfillment/managing-orders/protecting-orders/fraud-analysis",
+    "domain": "commerce",
+    "supported_claim": "Risk indicators can guide merchant review.",
+    "limitations": "An indicator does not establish fraud.",
+    "published": null,
+    "retrieved": "2026-12-04"
+  },
+  {
+    "evidence_id": "WHO",
+    "title": "Ethics and governance of artificial intelligence for health",
+    "publisher": "WHO",
+    "url": "https://www.who.int/publications/i/item/9789240029200",
+    "domain": "health",
+    "supported_claim": "Human autonomy, privacy and accountability matter for health AI.",
+    "limitations": "Governance guidance is not clinical certification.",
+    "published": null,
+    "retrieved": "2026-12-04"
+  },
+  {
+    "evidence_id": "WHO2",
+    "title": "Regulatory considerations on artificial intelligence for health",
+    "publisher": "WHO",
+    "url": "https://www.who.int/publications/i/item/9789240078871",
+    "domain": "health",
+    "supported_claim": "Evaluation must address intended use and lifecycle risks.",
+    "limitations": "No performance is measured for this fictional workflow.",
+    "published": null,
+    "retrieved": "2026-12-04"
+  },
+  {
+    "evidence_id": "FDA",
+    "title": "Clinical decision support: independent review",
+    "publisher": "US FDA",
+    "url": "https://www.fda.gov/medical-devices/digital-health-center-excellence/step-6-software-function-intended-provide-clinical-decision-support",
+    "domain": "health",
+    "supported_claim": "Professional independent review matters to the intended use of decision support.",
+    "limitations": "This is not a device classification for this scenario.",
+    "published": null,
+    "retrieved": "2026-12-04"
+  },
+  {
+    "evidence_id": "QO",
+    "title": "Challenges and opportunities in quantum optimization",
+    "publisher": "arXiv",
+    "url": "https://arxiv.org/abs/2312.02279",
+    "domain": "quantum",
+    "supported_claim": "Resource accounting and strong classical benchmarks matter when assessing quantum optimization.",
+    "limitations": "No advantage on these fictional workloads was demonstrated.",
+    "published": null,
+    "retrieved": "2026-12-04"
+  },
+  {
+    "evidence_id": "QN",
+    "title": "Quantum Computing in the NISQ era and beyond",
+    "publisher": "Quantum",
+    "url": "https://quantum-journal.org/papers/q-2018-08-06-79/",
+    "domain": "quantum",
+    "supported_claim": "Noise and circuit depth limit reliable computation.",
+    "limitations": "This perspective is not a current device inventory.",
+    "published": null,
+    "retrieved": "2026-12-04"
+  },
+  {
+    "evidence_id": "QV",
+    "title": "Variational quantum algorithms",
+    "publisher": "arXiv",
+    "url": "https://arxiv.org/abs/2012.09265",
+    "domain": "quantum",
+    "supported_claim": "Variational approaches couple circuit measurements to a classical optimizer.",
+    "limitations": "Trainability and measurement cost are workload dependent.",
+    "published": null,
+    "retrieved": "2026-12-04"
+  },
+  {
+    "evidence_id": "QL",
+    "title": "Quantum advantage in learning from experiments",
+    "publisher": "arXiv",
+    "url": "https://arxiv.org/abs/2112.00778",
+    "domain": "quantum",
+    "supported_claim": "Particular quantum-data settings can enable learning advantages.",
+    "limitations": "Results do not transfer directly to ordinary ticket or order data.",
+    "published": null,
+    "retrieved": "2026-12-04"
+  }
+]

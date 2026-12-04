@@ -1,0 +1,2 @@
+# Runtime dependencies; install the project itself with: python -m pip install --no-deps .
+-r requirements/core.lock

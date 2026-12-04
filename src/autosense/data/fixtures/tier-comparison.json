@@ -1,0 +1,368 @@
+{
+  "low": {
+    "quantum_feasible": "not_justified",
+    "basis": {
+      "text": "A routing table is sufficient for a small reversible dispatch decision.",
+      "evidence_ids": [
+        "QO"
+      ]
+    },
+    "approach": "classical_rules",
+    "limitations": [
+      {
+        "text": "A learned router needs examples of ambiguous labels.",
+        "evidence_ids": [
+          "NI"
+        ]
+      }
+    ],
+    "safety": {
+      "text": "Keep reassignment available for misrouted tickets.",
+      "evidence_ids": [
+        "NI"
+      ]
+    },
+    "maturity": "experimental",
+    "comparisons": [
+      {
+        "axis": "fit",
+        "ai": {
+          "text": "A classifier could map a label to a queue; rules are a simpler baseline.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "quantum": {
+          "text": "No quantum structure is specified in a support label.",
+          "evidence_ids": [
+            "QO"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      },
+      {
+        "axis": "io_cost",
+        "ai": {
+          "text": "Reading a label and returning a queue are inexpensive classical operations.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "quantum": {
+          "text": "Encoding a single label and reading a sampled answer adds overhead.",
+          "evidence_ids": [
+            "QV"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      },
+      {
+        "axis": "reliability",
+        "ai": {
+          "text": "Misroutes can be counted against reviewed queue assignments.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "quantum": {
+          "text": "Noisy samples would still need a classical correctness check.",
+          "evidence_ids": [
+            "QN"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      },
+      {
+        "axis": "scale",
+        "ai": {
+          "text": "Batch routing scales without a quantum device.",
+          "evidence_ids": [
+            "QO"
+          ]
+        },
+        "quantum": {
+          "text": "No demonstrated scaling benefit applies to this routing problem.",
+          "evidence_ids": [
+            "QO"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      },
+      {
+        "axis": "oversight",
+        "ai": {
+          "text": "An operator can correct a dispatch before it takes effect.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "quantum": {
+          "text": "Changing hardware does not eliminate the need for a reversible dispatch.",
+          "evidence_ids": [
+            "NI",
+            "QN"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      }
+    ],
+    "risks": [
+      {
+        "hazard_id": "wrong_queue",
+        "control_ids": [
+          "queue_check"
+        ],
+        "gap": null
+      }
+    ]
+  },
+  "medium": {
+    "quantum_feasible": "research_only",
+    "basis": {
+      "text": "Two slots for three orders permit a small classical optimization baseline.",
+      "evidence_ids": [
+        "QO"
+      ]
+    },
+    "approach": "classical_optimization",
+    "limitations": [
+      {
+        "text": "Changing arrival times can invalidate a previously feasible allocation.",
+        "evidence_ids": [
+          "NI"
+        ]
+      }
+    ],
+    "safety": {
+      "text": "A reviewer must reconcile current inputs before relying on the allocation.",
+      "evidence_ids": [
+        "NI"
+      ]
+    },
+    "maturity": "experimental",
+    "comparisons": [
+      {
+        "axis": "fit",
+        "ai": {
+          "text": "A demand predictor may inform a constrained classical allocator.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "quantum": {
+          "text": "A variational solver could explore an encoded allocation as research.",
+          "evidence_ids": [
+            "QO"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      },
+      {
+        "axis": "io_cost",
+        "ai": {
+          "text": "The allocator consumes ordinary capacity and order records.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "quantum": {
+          "text": "Encoding constraints and decoding feasible assignments count toward total cost.",
+          "evidence_ids": [
+            "QV"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      },
+      {
+        "axis": "reliability",
+        "ai": {
+          "text": "Check capacity and compare the allocation against an exact solution.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "quantum": {
+          "text": "Repeated sampling may yield infeasible assignments; validate each candidate classically.",
+          "evidence_ids": [
+            "QN"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      },
+      {
+        "axis": "scale",
+        "ai": {
+          "text": "Benchmark a classical solver on larger instances before adding a predictor.",
+          "evidence_ids": [
+            "QO"
+          ]
+        },
+        "quantum": {
+          "text": "Any scaling claim needs resource estimates and strong classical baselines.",
+          "evidence_ids": [
+            "QO"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      },
+      {
+        "axis": "oversight",
+        "ai": {
+          "text": "The reviewer considers the operational impact of delayed orders.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "quantum": {
+          "text": "A quantum candidate has no special authority to reserve fulfillment capacity.",
+          "evidence_ids": [
+            "NI",
+            "QN"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      }
+    ],
+    "risks": [
+      {
+        "hazard_id": "incorrect_allocation",
+        "control_ids": [
+          "reconcile",
+          "independent_review"
+        ],
+        "gap": null
+      },
+      {
+        "hazard_id": "stale_inputs",
+        "control_ids": [
+          "reconcile"
+        ],
+        "gap": null
+      }
+    ]
+  },
+  "high": {
+    "quantum_feasible": "research_only",
+    "basis": {
+      "text": "A molecular subproblem motivates experimental hybrid research, not autonomous downstream action.",
+      "evidence_ids": [
+        "QO"
+      ]
+    },
+    "approach": "hybrid_research",
+    "limitations": [
+      {
+        "text": "A simplified Hamiltonian may not represent the downstream research question.",
+        "evidence_ids": [
+          "QV"
+        ]
+      }
+    ],
+    "safety": {
+      "text": "Require independent scientific review and a classical reference before interpreting results.",
+      "evidence_ids": [
+        "NI"
+      ]
+    },
+    "maturity": "experimental",
+    "comparisons": [
+      {
+        "axis": "fit",
+        "ai": {
+          "text": "A classical surrogate could rank candidate configurations for study.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "quantum": {
+          "text": "A variational circuit could estimate trial-state energies inside a classical optimization loop.",
+          "evidence_ids": [
+            "QO"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      },
+      {
+        "axis": "io_cost",
+        "ai": {
+          "text": "A surrogate needs representative training features and reference energies.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "quantum": {
+          "text": "Preparing states and estimating observables can dominate the hybrid workload.",
+          "evidence_ids": [
+            "QV"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      },
+      {
+        "axis": "reliability",
+        "ai": {
+          "text": "Validate prediction error on withheld molecular configurations.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "quantum": {
+          "text": "Noise, ansatz bias and shot uncertainty limit inferred energy differences.",
+          "evidence_ids": [
+            "QN"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      },
+      {
+        "axis": "scale",
+        "ai": {
+          "text": "Classical approximations offer baselines whose error and cost can be measured.",
+          "evidence_ids": [
+            "QO"
+          ]
+        },
+        "quantum": {
+          "text": "Circuit depth and measurement cost constrain extrapolation to larger systems.",
+          "evidence_ids": [
+            "QO"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      },
+      {
+        "axis": "oversight",
+        "ai": {
+          "text": "A research lead must challenge extrapolation beyond the surrogate training set.",
+          "evidence_ids": [
+            "NI"
+          ]
+        },
+        "quantum": {
+          "text": "Quantum estimates are research evidence, not clinical or operational authorization.",
+          "evidence_ids": [
+            "NI",
+            "QN"
+          ]
+        },
+        "quantum_maturity": "experimental"
+      }
+    ],
+    "risks": [
+      {
+        "hazard_id": "model_mismatch",
+        "control_ids": [
+          "classical_baseline"
+        ],
+        "gap": null
+      },
+      {
+        "hazard_id": "overreliance",
+        "control_ids": [
+          "independent_review"
+        ],
+        "gap": null
+      }
+    ]
+  }
+}

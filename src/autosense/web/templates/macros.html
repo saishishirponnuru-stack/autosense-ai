@@ -1,0 +1,20 @@
+{% macro icon(name) -%}
+<svg viewBox="0 0 24 24" class="icon" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+{% if name=='Commerce' %}<path d="m3 8 9-5 9 5-9 5zM3 8v9l9 5 9-5V8M12 13v9M7 6l10 5"/>
+{% elif name=='Healthcare' %}<path d="M9 3h6v6h6v6h-6v6H9v-6H3V9h6z"/>
+{% elif name=='Quantum' %}<ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(-35 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(35 12 12)"/><circle cx="12" cy="12" r="1.5"/>
+{% elif name=='lab' %}<path d="M9 3h6m-5 0v6L4 19a1 1 0 0 0 1 2h14a1 1 0 0 0 1-2L14 9V3M8 15h8"/>
+{% elif name=='file' %}<path d="M6 3h8l4 4v14H6zM14 3v5h4M9 12h6m-6 4h6"/>
+{% else %}<path d="M4 12h15m-6-6 6 6-6 6"/>{% endif %}</svg>{%- endmacro %}
+{% macro exports(obj) %}<div class="exports"><strong>Download report</strong>{% for fmt in ['json','md','txt'] %}<a href="/api/v1/records/{{ rid(obj) }}/export?format={{ fmt }}">{{ {'json':'JSON','md':'Markdown','txt':'Text'}[fmt] }} <span aria-hidden="true">↓</span></a>{% endfor %}</div>{% endmacro %}
+{% macro token(csrf,key) %}<input type="hidden" name="csrf" value="{{ csrf }}"><input type="hidden" name="key" value="{{ key }}">{% endmacro %}
+
+{% macro value(key,v) -%}
+{% if v is none %}Not reported
+{% elif key=='configured' %}{{ 'Configured' if v else 'Not configured' }}
+{% elif key.endswith('_ms') %}<span title="{{v}} ms">{{ '%.2f'|format(v/1000) }} seconds</span>
+{% elif key.endswith('_at') %}<time datetime="{{v}}">{{ (v|string)[:19]|replace('T',' ') }} UTC</time>
+{% elif key=='source' %}{{ sources.get(v,v) }}
+{% elif key=='state' %}{{ {'verified':'Verified in this session','untested':'Not tested','temporarily_unavailable':'Temporarily unavailable','failed':'Last attempt failed'}.get(v,v) }}
+{% else %}{{v}}{% endif %}
+{%- endmacro %}
