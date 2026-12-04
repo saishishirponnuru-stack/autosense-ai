@@ -10,19 +10,76 @@ An AI can draft a refund recommendation. **Who gets to release the money?** Auto
 
 ![Overview with Commerce, Healthcare and Quantum workflows](docs/assets/overview-light.png)
 
-## Quick start
+## Quick Start
 
-**Python 3.12.x.** From the repository root, run `python -m venv .venv`. Activate it with `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` in a Linux shell. Using that interpreter:
+### Prerequisites
 
-```sh
+- Python 3.12
+- Git
+- Google Gemini API key (only required for live AI analysis)
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/saishishirponnuru-stack/autosense-ai.git
+cd autosense-ai
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv .venv
+```
+
+**Windows (PowerShell)**
+
+```powershell
+.\.venv\Scripts\Activate.ps1
+```
+
+**Linux / macOS**
+
+```bash
+source .venv/bin/activate
+```
+
+### 3. Install dependencies
+
+```bash
 python -m pip install --require-hashes -r requirements.txt
 python -m pip install --no-deps .
+```
+
+### 4. Run all three challenge tasks
+
+```bash
 python main.py --all --offline
+```
+
+Offline mode uses labelled example responses and does not require an API key.
+
+### 5. Verify generated reports
+
+```bash
 python main.py --verify
 ```
 
-No key or browser is needed. Offline runs use labeled examples and write JSON, Markdown and text reports to `outputs/runs/<run-uuid>/`. Verification checks the latest run; use `--verify --run-id UUID` to select another. Partial runs do not verify as complete. Outside the checkout, use `python -m autosense` instead of `python main.py`.
+### Run with Gemini
 
+Configure your Google Gemini API key securely in the environment, then execute:
+
+```bash
+python main.py --all --live
+```
+
+### Launch the web application
+
+```bash
+python -m pip install --require-hashes -r requirements/web.lock
+python -m autosense.web
+```
+
+Open **http://127.0.0.1:8765/** in your browser.
 ## Challenge answers
 
 | Task | Run offline | What the report shows |
