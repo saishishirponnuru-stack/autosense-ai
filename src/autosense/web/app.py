@@ -41,6 +41,12 @@ from .session import Problem, Record, Replay, Session, Store, limit, rid
 
 ROOT = Path(__file__).parent
 API = "/api/v1"
+MAX_ACTIVE_REQUESTS = 16
+MAX_REPLAYS_PER_SESSION = 128
+LIVE_STARTS_PER_MINUTE = 6
+READS_PER_MINUTE = 240
+WRITES_PER_MINUTE = 60
+HEALTH_READS_PER_MINUTE = 120
 MAX_BODY_BYTES = 8192
 log = logging.getLogger(__name__)
 BODY_TIMEOUT_SECONDS = 5.0
@@ -114,6 +120,7 @@ def unique(items: list[tuple[str, object]]) -> dict[str, object]:
 
 
 async def payload(req: Request, api: bool) -> dict[str, Any]:
+    """Bound both declared and streamed bytes before decoding any submitted fields."""
     media = req.headers.get("content-type", "").partition(";")[0].lower()
     if media != ("application/json" if api else "application/x-www-form-urlencoded"):
         raise Problem(HTTPStatus.UNSUPPORTED_MEDIA_TYPE)
@@ -237,13 +244,13 @@ def create_app(port: int = 8765) -> FastAPI:
                 raise Problem(HTTPStatus.BAD_REQUEST)
             if req.method == "POST" and req.headers.getlist("origin") != ["http://" + host]:
                 raise Problem(HTTPStatus.FORBIDDEN)
-            if store.requests >= 16:
+            if store.requests >= MAX_ACTIVE_REQUESTS:
                 raise Problem(HTTPStatus.TOO_MANY_REQUESTS)
             counted = True
             store.requests += 1
             path = req.url.path
             if path == API + "/health":
-                limit(store.health, 120)
+                limit(store.health, HEALTH_READS_PER_MINUTE)
             elif not path.startswith("/static/"):
                 create = req.method == "GET" and (
                     path in ("/", "/studio", "/lab", "/diagnostics") or path.startswith("/records/")
@@ -253,7 +260,7 @@ def create_app(port: int = 8765) -> FastAPI:
                 session.active += 1
                 limit(
                     session.writes if req.method == "POST" else session.reads,
-                    60 if req.method == "POST" else 240,
+                    WRITES_PER_MINUTE if req.method == "POST" else READS_PER_MINUTE,
                 )
             res: Response = await call_next(req)
             if cookie and cookie != req.cookies.get("autosense"):
@@ -420,14 +427,17 @@ def create_app(port: int = 8765) -> FastAPI:
     async def diagnostics(req: Request) -> Response:
         return page(req, "diagnostics", python=sys.version.split()[0], prompts=VERSIONS)
 
-    async def execute(req: Request, simulation: bool, api: bool) -> Response:
-        s: Session = req.state.session
+    async def parse_command(
+        req: Request, simulation: bool, api: bool
+    ) -> tuple[UUID, SimulationRequest | AssessmentRequest]:
+        """Authenticate the write and canonicalize form/JSON inputs before reserving a key."""
+        session: Session = req.state.session
         fields = await payload(req, api)
         token = req.headers.get("x-csrf-token") if api else fields.pop("csrf", None)
         if (
             not isinstance(token, str)
             or not token.isascii()
-            or not secrets.compare_digest(token, s.csrf)
+            or not secrets.compare_digest(token, session.csrf)
         ):
             raise Problem(HTTPStatus.FORBIDDEN)
         if not api:
@@ -453,7 +463,7 @@ def create_app(port: int = 8765) -> FastAPI:
                     req.state.back += (
                         f"?scenario={sim_request.scenario_id}&scope={sim_request.scope_id}"
                     )
-                    if sim_request.parent_record_id in s.records:
+                    if sim_request.parent_record_id in session.records:
                         req.state.back += f"&parent={sim_request.parent_record_id}"
             else:
                 if not api and fields.get("task") in ("1", "2", "3"):
@@ -464,9 +474,14 @@ def create_app(port: int = 8765) -> FastAPI:
                 req.state.back = f"/studio?task={command.task}&scenario={command.scenario_id}&mode={command.mode}"
         except ValidationError:
             raise Problem(HTTPStatus.UNPROCESSABLE_ENTITY) from None
+        return key, command
+
+    async def execute(req: Request, simulation: bool, api: bool) -> Response:
+        key, command = await parse_command(req, simulation, api)
+        session: Session = req.state.session
         slot = ("simulation" if simulation else "assessment", key)
         sig = command.model_dump_json().encode()
-        entry = s.keys.get(slot)
+        entry = session.keys.get(slot)
         if entry:
             if entry.signature != sig:
                 raise Problem(HTTPStatus.CONFLICT)
@@ -474,23 +489,25 @@ def create_app(port: int = 8765) -> FastAPI:
                 raise Problem(*entry.error)
             if entry.result is None:
                 raise Problem(HTTPStatus.CONFLICT)
-            obj = s.records.get(entry.result)
+            obj = session.records.get(entry.result)
             if obj is None:
                 raise Problem(HTTPStatus.GONE)
         else:
-            if len(s.keys) >= 128:
+            if len(session.keys) >= MAX_REPLAYS_PER_SESSION:
                 raise Problem(HTTPStatus.TOO_MANY_REQUESTS)
             live = isinstance(command, AssessmentRequest) and command.mode == "live"
             if live:
                 if store.live_active:
                     raise Problem(HTTPStatus.TOO_MANY_REQUESTS)
-                limit(store.live, 6)
+                limit(store.live, LIVE_STARTS_PER_MINUTE)
                 store.live_active = True
             entry = Replay(sig)
-            s.keys[slot] = entry
+            session.keys[slot] = entry
             try:
                 if isinstance(command, SimulationRequest):
-                    parents = {k: v for k, v in s.records.items() if isinstance(v, DecisionRecord)}
+                    parents = {
+                        k: v for k, v in session.records.items() if isinstance(v, DecisionRecord)
+                    }
                     if command.parent_record_id and command.parent_record_id not in parents:
                         raise Problem(HTTPStatus.NOT_FOUND)
                     obj = simulate(command, parents)
@@ -498,17 +515,17 @@ def create_app(port: int = 8765) -> FastAPI:
                     obj = await assess(command)
                     if live and obj.provenance.source == "LIVE_GEMINI":
                         old = (
-                            s.observations
-                            if s.observations.get("model") == obj.provenance.requested_model
+                            session.observations
+                            if session.observations.get("model") == obj.provenance.requested_model
                             else {}
                         )
-                        s.observations = old | {
+                        session.observations = old | {
                             "model": obj.provenance.requested_model,
                             "state": "verified",
                             "last_success_at": obj.provenance.finished_at.isoformat(),
                             "last_duration_ms": obj.performance.duration_ms,
                         }
-                s.save(obj)
+                session.save(obj)
                 entry.result = rid(obj)
             except AutoSenseError as exc:
                 detail = exc.detail or AssessmentError(
@@ -524,10 +541,10 @@ def create_app(port: int = 8765) -> FastAPI:
                     model = (
                         detail.provenance.requested_model
                         if detail.provenance
-                        else passive(s)["model"]
+                        else passive(session)["model"]
                     )
-                    old = s.observations if s.observations.get("model") == model else {}
-                    s.observations = old | {
+                    old = session.observations if session.observations.get("model") == model else {}
+                    session.observations = old | {
                         "model": model,
                         "state": "temporarily_unavailable" if exc.retryable else "failed",
                         "last_error_code": exc.code,

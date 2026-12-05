@@ -193,3 +193,15 @@ def test_catalog_cache_isolates_nested_mutations():
     first.edges.clear()
     first.evidence.clear()
     assert resolve("refund-exception") == expected
+
+
+def test_catalog_hit_skips_revalidation_for_unchanged_resources():
+    from autosense.catalog import _validated_catalog
+
+    _validated_catalog.cache_clear()
+    resolve("refund-exception")
+    warm = _validated_catalog.cache_info()
+    resolve("refund-exception")
+    hit = _validated_catalog.cache_info()
+    assert hit.hits == warm.hits + 1
+    assert hit.misses == warm.misses

@@ -21,7 +21,7 @@ def test_transport_rejects_foreign_destination_and_extra_send():
 
     def respond(request):
         requests.append(request.url.host)
-        return httpx.Response(HTTPStatus.OK, json={})
+        return httpx.Response(HTTPStatus.OK, json={"candidates": [{"finishReason": "STOP"}]})
 
     async def exercise():
         obs = Observation()

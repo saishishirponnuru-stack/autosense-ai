@@ -44,7 +44,7 @@ class Generator(Protocol):
 
 
 async def assess(request: AssessmentRequest, provider: Generator | None = None) -> DecisionRecord:
-
+    """Validate the draft before issuing policy; injected generators cannot certify a live run."""
     start = monotonic()
     started_at = datetime.now(UTC)
     catalog = resolve(request.scenario_id)

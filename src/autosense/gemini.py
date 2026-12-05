@@ -7,6 +7,8 @@ import math
 import os
 import re
 import secrets
+from collections.abc import AsyncIterator, Awaitable, Callable
+from contextlib import AsyncExitStack, asynccontextmanager
 from datetime import UTC, datetime
 from email.utils import parsedate_to_datetime
 from http import HTTPStatus
@@ -40,6 +42,8 @@ from .service import Observation
 
 HOST = "generativelanguage.googleapis.com"
 DEADLINE_SECONDS = 65.0
+MAX_RESPONSE_BYTES = 262144
+BLOCKED_FINISH_REASONS = {"SAFETY", "BLOCKLIST", "PROHIBITED_CONTENT", "RECITATION"}
 
 
 def _retry_delay(header: str | None) -> float | None:
@@ -100,10 +104,37 @@ def _http_error(response: httpx.Response) -> AutoSenseError:
     )
 
 
+@asynccontextmanager
+async def _closing(close: Callable[[], Awaitable[None]], resource: str) -> AsyncIterator[None]:
+    """Always attempt release. Only turn a close failure into INTERNAL after a successful body."""
+    try:
+        yield
+    finally:
+        close_failed = False
+        try:
+            await close()
+        except Exception as exc:
+            logging.getLogger("autosense").error(
+                "event=cleanup_failed resource=%s exception_type=%s", resource, type(exc).__name__
+            )
+            close_failed = True
+    if close_failed:
+        raise AutoSenseError()
+
+
 class GenerationTransport(httpx.AsyncBaseTransport):
     """Count real outbound handoffs; prevent SDK-level retries, redirects and foreign destinations."""
 
-    def __init__(self, inner: httpx.AsyncBaseTransport, observed: Observation, limit: int):
+    def __init__(
+        self,
+        inner: httpx.AsyncBaseTransport,
+        observed: Observation,
+        limit: int,
+        *,
+        owns_inner: bool = True,
+    ):
+        self._owns_inner = owns_inner
+        self._closed = False
         self.inner = inner
         self.observed = observed
         self.limit = limit
@@ -112,7 +143,8 @@ class GenerationTransport(httpx.AsyncBaseTransport):
     async def handle_async_request(self, request: httpx.Request) -> httpx.Response:
         url = request.url
         if not (
-            self.permit
+            not self._closed
+            and self.permit
             and self.observed.attempts < self.limit
             and url.scheme == "https"
             and url.host == HOST
@@ -124,10 +156,10 @@ class GenerationTransport(httpx.AsyncBaseTransport):
         self.permit = False
         self.observed.attempts += 1
         response = await self.inner.handle_async_request(request)
-        try:
+        async with _closing(response.aclose, "response"):
             data = bytearray()
             async for chunk in response.aiter_bytes():
-                if len(data) + len(chunk) > 262144:
+                if len(data) + len(chunk) > MAX_RESPONSE_BYTES:
                     raise SchemaError()
                 data.extend(chunk)
             # The SDK still needs a readable response after this stream is closed.
@@ -142,30 +174,17 @@ class GenerationTransport(httpx.AsyncBaseTransport):
             )
             if not buffered.is_success:
                 raise _http_error(buffered)
-            body = buffered.json()
-            usage = body.get("usageMetadata") or {}
-            # The adapter normalizes absent counts to zero; preserve original presence here.
-            counts = (usage.get("promptTokenCount"), usage.get("candidatesTokenCount"))
-            if any(n is not None and (type(n) is not int or n < 0) for n in counts):
-                raise SchemaError()
-            returned = body.get("modelVersion")
-            if returned is not None and (
-                not isinstance(returned, str) or not re.fullmatch(r"[\w./-]{1,120}", returned)
-            ):
-                raise SchemaError()
-            self.observed.input_tokens, self.observed.output_tokens = counts
-            self.observed.returned_model = returned
+            _observe_envelope(buffered.content, self.observed)
             return buffered
-        except (ValueError, AttributeError):
-            raise SchemaError() from None
-        finally:
-            await response.aclose()
 
     def close(self) -> None:
         """SDK also attaches this transport to its unused synchronous client."""
 
     async def aclose(self) -> None:
-        await self.inner.aclose()
+        if not self._closed:
+            self._closed = True
+            if self._owns_inner:
+                await self.inner.aclose()
 
 
 def _unique_fields(items: list[tuple[str, object]]) -> dict[str, object]:
@@ -175,7 +194,52 @@ def _unique_fields(items: list[tuple[str, object]]) -> dict[str, object]:
     return fields
 
 
+def _observe_envelope(content: bytes, observed: Observation) -> None:
+    """Check wire types before SDK coercion or diagnostics can expose an unsafe response."""
+    try:
+        body = json.loads(content, object_pairs_hook=_unique_fields)
+    except (ValueError, RecursionError):
+        raise SchemaError() from None
+    if not isinstance(body, dict):
+        raise SchemaError()
+    usage = body.get("usageMetadata")
+    if usage is None:
+        usage = {}
+    if not isinstance(usage, dict):
+        raise SchemaError()
+    counts = usage.get("promptTokenCount"), usage.get("candidatesTokenCount")
+    if any(value is not None and (type(value) is not int or value < 0) for value in counts):
+        raise SchemaError()
+    returned_model = body.get("modelVersion")
+    if returned_model is not None and (
+        not isinstance(returned_model, str) or not re.fullmatch(r"[\w./-]{1,120}", returned_model)
+    ):
+        raise SchemaError()
+    observed.input_tokens, observed.output_tokens = counts
+    observed.returned_model = returned_model
+    feedback = body.get("promptFeedback")
+    if feedback is None:
+        feedback = {}
+    if not isinstance(feedback, dict):
+        raise SchemaError()
+    block_reason = feedback.get("blockReason")
+    if block_reason is not None and not isinstance(block_reason, str):
+        raise SchemaError()
+    if block_reason and block_reason != "BLOCK_REASON_UNSPECIFIED":
+        raise ProviderRefused()
+    candidates = body.get("candidates")
+    if not isinstance(candidates, list) or not candidates:
+        raise SchemaError()
+    for candidate in candidates:
+        if not isinstance(candidate, dict) or not isinstance(candidate.get("finishReason"), str):
+            raise SchemaError()
+        if candidate["finishReason"] in BLOCKED_FINISH_REASONS:
+            raise ProviderRefused()
+
+
 class GeminiProvider:
+    """One SDK client and gated transport per assessment; injected transports are borrowed."""
+
     def __init__(self, transport: httpx.AsyncBaseTransport | None = None):
         self._transport = transport
 
@@ -186,99 +250,120 @@ class GeminiProvider:
             "httpx",
         ):
             raise ConfigError()
+        deadline = monotonic() + DEADLINE_SECONDS
+        # The SDK constructs sync, async and websocket clients. Reuse only the TLS trust
+        # configuration within this assessment, not a socket pool, credential or permit.
+        if os.environ.get("SSLKEYLOGFILE"):
+            raise ConfigError()
+        tls = httpx.create_ssl_context(trust_env=False)
         transport = GenerationTransport(
-            self._transport or httpx.AsyncHTTPTransport(retries=0, trust_env=False),
+            self._transport
+            if self._transport is not None
+            else httpx.AsyncHTTPTransport(verify=tls, retries=0, trust_env=False),
             observed,
             settings.max_attempts,
+            owns_inner=self._transport is None,
         )
-        deadline = monotonic() + DEADLINE_SECONDS
-        model = None
-        try:
+        cleanup = AsyncExitStack()
+        cleanup.push_async_callback(transport.aclose)
+        async with _closing(cleanup.aclose, "client"):
             model = ChatGoogleGenerativeAI(
                 model=settings.model,
                 api_key=settings.key,
                 vertexai=False,
                 client_options={"api_endpoint": f"https://{HOST}"},
-                client_args={"transport": transport, "trust_env": False, "follow_redirects": False},
+                client_args={
+                    "transport": transport,
+                    "trust_env": False,
+                    "follow_redirects": False,
+                    "verify": tls,
+                    "ssl": tls,
+                },
                 timeout=settings.timeout,
                 max_retries=1,
                 max_tokens=8192,
                 streaming=False,
                 cache=False,
             )
-            schema = SCHEMAS[catalog.task]
-            chain = task_prompt(catalog.task) | model.with_structured_output(
-                generation_schema(catalog.context.evidence_ids) if catalog.task == 3 else schema,
-                method="json_schema",
-                include_raw=True,
-            )
-            inputs = prompt_inputs(catalog)
-            with tracing_context(enabled=False):
-                for attempt in range(settings.max_attempts):
-                    remaining = deadline - monotonic()
-                    if remaining <= 0:
-                        raise ProviderTimeout()
-                    transport.permit = True
-                    try:
-                        async with asyncio.timeout(min(settings.timeout, remaining)):
-                            result = await chain.ainvoke(inputs)
-                        break
-                    except (httpx.TimeoutException, TimeoutError):
-                        failure: AutoSenseError = ProviderTimeout()
-                    except httpx.TransportError:
-                        failure = ProviderUnavailable()
-                    except AutoSenseError as exc:
-                        failure = exc
-                    delay = (
-                        failure.retry_after
-                        if failure.retry_after is not None
-                        else (250 + secrets.randbelow(751)) / 1000
-                    )
-                    if (
-                        not failure.retryable
-                        or attempt + 1 >= settings.max_attempts
-                        or delay >= deadline - monotonic()
-                    ):
-                        raise failure
-                    logging.getLogger("autosense").info(
-                        "event=retry code=%s attempts=%d", failure.code, observed.attempts
-                    )
-                    await asyncio.sleep(delay)
-            if not isinstance(result, dict):
-                raise SchemaError()
-            raw = result.get("raw")
-            if not isinstance(raw, AIMessage):
-                raise SchemaError()
-            reason = raw.response_metadata.get("finish_reason")
-            if reason in {
-                "SAFETY",
-                "BLOCKLIST",
-                "PROHIBITED_CONTENT",
-                "RECITATION",
-            } or raw.response_metadata.get("prompt_feedback", {}).get("block_reason"):
-                raise ProviderRefused()
-            if catalog.task == 3:
-                quantum = parse_response(result, raw)
-                validate_quantum_benchmarks(quantum)
-                observed.live_response = self._transport is None
-                return quantum
-            if (
-                reason != "STOP"
-                or result.get("parsing_error")
-                or not isinstance(result.get("parsed"), schema)
-            ):
-                raise SchemaError()
-            # LangChain parsers can repair partial JSON; require the exact wire text too.
-            try:
-                draft = schema.model_validate(
-                    json.loads(raw.text, object_pairs_hook=_unique_fields)
+            if model.client is not None:
+                cleanup.callback(model.client.close)
+                cleanup.push_async_callback(model.client.aio.aclose)
+            return await self._invoke(catalog, settings, model, transport, observed, deadline)
+
+    async def _invoke(
+        self,
+        catalog: Catalog,
+        settings: Settings,
+        model: ChatGoogleGenerativeAI,
+        transport: GenerationTransport,
+        observed: Observation,
+        deadline: float,
+    ) -> Draft:
+        schema = SCHEMAS[catalog.task]
+        chain = task_prompt(catalog.task) | model.with_structured_output(
+            generation_schema(catalog.context.evidence_ids) if catalog.task == 3 else schema,
+            method="json_schema",
+            include_raw=True,
+        )
+        inputs = prompt_inputs(catalog)
+        with tracing_context(enabled=False):
+            for attempt in range(settings.max_attempts):
+                remaining = deadline - monotonic()
+                if remaining <= 0:
+                    raise ProviderTimeout()
+                transport.permit = True
+                try:
+                    async with asyncio.timeout(min(settings.timeout, remaining)):
+                        result = await chain.ainvoke(inputs)
+                    break
+                except (httpx.TimeoutException, TimeoutError):
+                    failure: AutoSenseError = ProviderTimeout()
+                except ValidationError:
+                    raise SchemaError() from None
+                except httpx.TransportError:
+                    failure = ProviderUnavailable()
+                except AutoSenseError as exc:
+                    failure = exc
+                delay = (
+                    failure.retry_after
+                    if failure.retry_after is not None
+                    else (250 + secrets.randbelow(751)) / 1000
                 )
-            except (ValidationError, ValueError):
-                raise SchemaError() from None
+                if (
+                    not failure.retryable
+                    or attempt + 1 >= settings.max_attempts
+                    or delay >= deadline - monotonic()
+                ):
+                    raise failure
+                logging.getLogger("autosense").info(
+                    "event=retry code=%s attempts=%d", failure.code, observed.attempts
+                )
+                await asyncio.sleep(delay)
+        if not isinstance(result, dict):
+            raise SchemaError()
+        raw = result.get("raw")
+        if not isinstance(raw, AIMessage):
+            raise SchemaError()
+        reason = raw.response_metadata.get("finish_reason")
+        if reason in BLOCKED_FINISH_REASONS or raw.response_metadata.get("prompt_feedback", {}).get(
+            "block_reason"
+        ):
+            raise ProviderRefused()
+        if catalog.task == 3:
+            quantum = parse_response(result, raw)
+            validate_quantum_benchmarks(quantum)
             observed.live_response = self._transport is None
-            return draft
-        finally:
-            if model is not None and model.client is not None:
-                await model.client.aio.aclose()
-                model.client.close()
-            await transport.aclose()
+            return quantum
+        if (
+            reason != "STOP"
+            or result.get("parsing_error")
+            or not isinstance(result.get("parsed"), schema)
+        ):
+            raise SchemaError()
+        # LangChain parsers can repair partial JSON; require the exact wire text too.
+        try:
+            draft = schema.model_validate(json.loads(raw.text, object_pairs_hook=_unique_fields))
+        except (ValidationError, ValueError):
+            raise SchemaError() from None
+        observed.live_response = self._transport is None
+        return draft

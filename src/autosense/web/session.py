@@ -13,6 +13,9 @@ SECOND_NS = 1_000_000_000
 RATE_WINDOW_NS = 60 * SECOND_NS
 RETENTION_NS = 1800 * SECOND_NS
 
+MAX_SESSIONS = 16
+MAX_RECORDS = 12
+
 type Record = DecisionRecord | SimulationRecord
 
 
@@ -83,7 +86,7 @@ class Session:
     active: int = 0
 
     def save(self, record: Record) -> None:
-        if len(self.records) >= 12:
+        if len(self.records) >= MAX_RECORDS:
             del self.records[next(iter(self.records))]
         self.records[rid(record)] = record
 
@@ -106,6 +109,7 @@ class Store:
         self.requests = 0
 
     def session(self, key: str | None, create: bool) -> tuple[str, Session]:
+        """Expire idle sessions and completed replays, never evict in-flight work."""
         now = monotonic_ns()
         for k, s in list(self.sessions.items()):
             if not s.active and now - s.last_ns >= RETENTION_NS:
@@ -113,7 +117,7 @@ class Store:
         if key is None or key not in self.sessions:
             if not create:
                 raise Problem(HTTPStatus.FORBIDDEN)
-            if len(self.sessions) >= 16:
+            if len(self.sessions) >= MAX_SESSIONS:
                 idle = [k for k, s in self.sessions.items() if not s.active]
                 if not idle:
                     raise Problem(HTTPStatus.TOO_MANY_REQUESTS)
