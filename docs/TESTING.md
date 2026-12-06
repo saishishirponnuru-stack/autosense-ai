@@ -48,3 +48,20 @@ To compare revisions, use the same installed Python, dependency lock, machine, b
 **Final refinement measurement:** On the same Windows CPython 3.12 host, with separate source roots and the same locked dependencies, the Attempt 3 revision and candidate were run back to back with the harness above. Cold CLI help fell from 638 to 141 ms (no validation/provider imports on the help path), catalog miss from 2.84 to 2.10 ms, and three-task verification by ID from 19.56 to 15.86 ms. The verifier decodes the nested record directly from the report bytes; manifest/file relationships, exact rendering comparison and policy replay still run. The catalog reuses the package directory locator, not file contents; printable ASCII skips a redundant per-character category lookup, while Unicode validation and normalization still apply.
 
 Not all medians improved: medical offline assessment was 2.37 → 2.45 ms, quantum rendering 1.46 → 1.51 ms and oversized ASGI rejection 0.86 → 1.04 ms. The mock SDK path was 340 → 333 ms, not a measurement of external Gemini latency. These observations are not CI thresholds.
+
+### Concurrent offline assessments
+
+Run `python -I benchmarks/asgi_load.py` from the project root with the development dependencies and the intended revision installed. For correctness rather than timing, run `python -m pytest -q tests/web/test_concurrent_load.py`.
+
+Each width starts a fresh app, ten independent cookie jars and one untimed assessment. The harness then issues 100 unique offline refund requests in equal-sized bursts, rotating across sessions and waiting for each burst to finish. Session setup is excluded. Throughput counts **all responses**, including expected BUSY rejections above the unchanged 16-request admission limit. Client latencies include JSON decoding; p95 uses nearest rank. CPU is process time for the timed bursts, not memory or server-only CPU. This is single-process HTTPX ASGI transport, not a network test or a Gemini latency estimate.
+
+Windows CPython 3.12, three alternating runs per revision, same harness and dependencies. Each timing column is the median of the three run statistics. Before = `632dc96`; after = read the installed application version once instead of on every assessment.
+
+| Width | Requests | Created / BUSY / unexpected | All req/s before → after | Median ms before → after | p95 ms before → after | CPU ms before → after |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 100 | 100 / 0 / 0 | 363 → 422 | 2.61 → 2.21 | 3.73 → 3.12 | 266 → 234 |
+| 10 | 100 | 100 / 0 / 0 | 439 → 550 | 20.68 → 14.98 | 24.14 → 26.38 | 234 → 188 |
+| 25 | 100 | 64 / 36 / 0 | 468 → 581 | 40.14 → 27.82 | 82.08 → 72.46 | 219 → 172 |
+| 50 | 100 | 32 / 68 / 0 | 964 → 1212 | 11.03 → 10.47 | 49.97 → 39.15 | 109 → 78 |
+
+Outcomes matched on every run. At width 50 most requests were rejected, so its median primarily describes rejection latency. The width-10 tail did not improve. Neither these timings nor their differences are CI thresholds.

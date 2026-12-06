@@ -6,7 +6,6 @@ import logging
 import secrets
 import sys
 from http import HTTPStatus
-from importlib.metadata import version
 from pathlib import Path
 from typing import Any, cast
 from urllib.parse import parse_qs
@@ -36,7 +35,7 @@ from ..errors import AutoSenseError
 from ..policy import VERSION
 from ..prompts import VERSIONS
 from ..reports import BOUNDARY, render, render_comparison, sections
-from ..service import assess, simulate
+from ..service import APP_VERSION, assess, simulate
 from .session import Problem, Record, Replay, Session, Store, limit, rid
 
 ROOT = Path(__file__).parent
@@ -75,7 +74,6 @@ HEADERS = {
     "Cache-Control": "no-store",
     "X-Frame-Options": "DENY",
 }
-APP_VERSION = version("autosense-ai")
 
 
 def passive(s: Session) -> dict[str, object]:

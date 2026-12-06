@@ -25,6 +25,7 @@ from .prompts import VERSIONS
 from .simulation import simulate as simulate
 
 log = logging.getLogger("autosense")
+APP_VERSION = version("autosense-ai")
 
 
 @dataclass
@@ -94,7 +95,7 @@ async def assess(request: AssessmentRequest, provider: Generator | None = None) 
         requested_model=settings.model if settings and live else None,
         returned_model=observed.returned_model,
         prompt_version=VERSIONS[request.task],
-        app_version=version("autosense-ai"),
+        app_version=APP_VERSION,
         policy_version=None if failure else VERSION,
         evidence_version="evidence-v2",
         catalog_version=catalog.context.catalog_version,
