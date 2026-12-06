@@ -110,6 +110,9 @@ async def test_pending_live_call_rejects_duplicates_and_replays_failure(
         finish.set()
         failure = await pending
     replay = await client.post(ASSESSMENTS, json=data, headers=headers)
+    assert failure.json()["code"] == "PROVIDER_TIMEOUT"
+    assert failure.json()["retryable"] is True
+    assert "deadline" in failure.json()["message"]
     assert failure.status_code == HTTPStatus.GATEWAY_TIMEOUT
     assert replay.json() == failure.json()
     assert calls == [2]

@@ -1,14 +1,13 @@
 """Create immutable run directories and verify their bytes against trusted local inputs."""
 
 import hashlib
-import json
 from datetime import UTC, datetime
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from typing import Literal
 from uuid import UUID, uuid4
 
-from pydantic import Field
+from pydantic import BaseModel, Field
 
 from .catalog import TASKS, resolve, source_matches, validate_links, validate_quantum_benchmarks
 from .contracts import (
@@ -26,6 +25,16 @@ from .prompts import PREVIOUS_VERSIONS, VERSIONS
 from .reports import check_counts, render
 
 STEMS = {1: "task-1-commerce", 2: "task-2-medical", 3: "task-3-quantum"}
+
+
+# Decode only the record here. The complete envelope and every projection are
+# checked byte-for-byte against an independent render later in verify().
+class _DecisionEnvelope(BaseModel):
+    record: DecisionRecord
+
+
+class _LegacyEnvelope(BaseModel):
+    record: FoundationalAnalysis
 
 
 class VerificationError(AutoSenseError):
@@ -168,18 +177,17 @@ def verify(run_id: UUID | None) -> Manifest:
                 hashlib.sha256(blob).hexdigest() != o.files[name] for name, blob in data.items()
             ):
                 raise ValueError("digest mismatch")
-            envelope = json.loads(data[stem + ".json"])
+            report = data[stem + ".json"]
             c = resolve(o.scenario_id)
-            raw_record = json.dumps(envelope["record"])
             r: DecisionRecord | FoundationalAnalysis
             if manifest.schema_version == "1.1":
-                r = DecisionRecord.model_validate_json(raw_record)
+                r = _DecisionEnvelope.model_validate_json(report).record
                 if r.provenance.policy_version != VERSION or r.decisions != decisions(
                     c, r.analysis
                 ):
                     raise ValueError("policy replay mismatch")
             else:
-                r = FoundationalAnalysis.model_validate_json(raw_record)
+                r = _LegacyEnvelope.model_validate_json(report).record
                 if r.provenance.policy_version is not None:
                     raise ValueError("unexpected legacy policy")
                 validate_links(r.analysis, c)

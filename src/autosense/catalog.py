@@ -29,9 +29,11 @@ from .contracts import (
     Task,
 )
 from .errors import ConfigError, InputError, SchemaError, SemanticError
+from .scenario_ids import DEFAULTS as DEFAULTS
+from .scenario_ids import TASKS as TASKS
 
-DEFAULTS: dict[Task, str] = {1: "refund-exception", 2: "clinical-draft", 3: "tier-comparison"}
-TASKS: dict[str, Task] = {**{s: t for t, s in DEFAULTS.items()}, "diagnostic-boundary": 2}
+_DATA = files("autosense").joinpath("data")
+
 SCHEMAS: dict[Task, type[CommerceDraft] | type[MedicalDraft] | type[QuantumDraft]] = {
     1: CommerceDraft,
     2: MedicalDraft,
@@ -75,7 +77,7 @@ class Catalog(Contract):
 
 
 def _resource(name: str) -> bytes:
-    return files("autosense").joinpath("data", name).read_bytes()
+    return _DATA.joinpath(name).read_bytes()
 
 
 def resolve(scenario_id: str) -> Catalog:

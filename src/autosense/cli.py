@@ -1,18 +1,18 @@
 """Non-interactive challenge CLI; verification never calls a provider."""
 
+from __future__ import annotations
+
 import argparse
-import asyncio
 import sys
 from collections.abc import Sequence
 from datetime import UTC, datetime
-from typing import Never
+from typing import TYPE_CHECKING, Never
 from uuid import UUID, uuid4
 
-from .catalog import DEFAULTS, TASKS
-from .contracts import AssessmentError, AssessmentRequest, DecisionRecord, Mode, Task
-from .errors import AutoSenseError
-from .publication import Outcome, publish, verify
-from .service import assess
+from .scenario_ids import DEFAULTS, TASKS
+
+if TYPE_CHECKING:
+    from .contracts import Mode, Task
 
 
 class _Parser(argparse.ArgumentParser):
@@ -22,6 +22,11 @@ class _Parser(argparse.ArgumentParser):
 
 
 async def _run(tasks: list[Task], mode: Mode, scenario: str | None) -> int:
+    from .contracts import AssessmentError, AssessmentRequest, DecisionRecord
+    from .errors import AutoSenseError
+    from .publication import Outcome, publish
+    from .service import assess
+
     started = datetime.now(UTC)
     outcomes = []
     records: dict[int, DecisionRecord] = {}
@@ -103,10 +108,14 @@ def main(argv: Sequence[str] | None = None) -> int:
     if len(flags) != len(set(flags)):
         parser.error("duplicate option")
     a = parser.parse_args(args)
+    from .errors import AutoSenseError
+
     try:
         if a.verify:
             if a.live or a.offline or a.scenario:
                 parser.error("verification options")
+            from .publication import verify
+
             result = verify(a.run_id)
             replay = (
                 "passed"
@@ -119,6 +128,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             return 0
         if a.run_id or not (a.live or a.offline) or (a.scenario and TASKS[a.scenario] != a.task):
             parser.error("run options")
+        import asyncio
+
         return asyncio.run(
             _run([1, 2, 3] if a.all else [a.task], "live" if a.live else "offline", a.scenario)
         )

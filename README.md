@@ -2,7 +2,7 @@
 
 **[▶ Watch Demonstration on YouTube](https://youtu.be/IlbjbIrj8GI)** · 2 min 46 sec
 
-[![Foundation checks](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml) [![Python 3.12](https://img.shields.io/badge/Python-3.12-155e50)](pyproject.toml) [![Gemini via LangChain](https://img.shields.io/badge/Gemini-LangChain-155e50)](src/autosense/gemini.py) [![Core statement coverage 95.96 percent](https://img.shields.io/badge/core%20coverage-95.96%25-155e50)](#engineering-quality)
+[![Foundation checks](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml) [![Python 3.12](https://img.shields.io/badge/Python-3.12-155e50)](pyproject.toml) [![Gemini via LangChain](https://img.shields.io/badge/Gemini-LangChain-155e50)](src/autosense/gemini.py) [![Core statement coverage 96.07 percent](https://img.shields.io/badge/core%20coverage-96.07%25-155e50)](#engineering-quality)
 
 An AI can draft a refund recommendation. **Who gets to release the money?** AutoSense AI answers those questions separately: Gemini assesses feasibility; a deterministic policy engine identifies the risks, safeguards and human reviewer for each workflow.
 
@@ -154,7 +154,7 @@ python -m pip install --require-hashes -r requirements/dev.lock
 python -m pytest -q --cov
 ```
 
-The release regression on Windows passed **215 offline tests** (one opt-in live test deselected). Measured statement coverage: **94.38% overall**, **95.96% core**; branch coverage: **87.14%**. The [actual hosted checks](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml) report Windows and Ubuntu results separately.
+The release regression on Windows passed **224 offline tests** (one opt-in live test deselected). Measured statement coverage: **94.48% overall**, **96.07% core**; branch coverage: **87.32%**. The [actual hosted checks](https://github.com/saishishirponnuru-stack/autosense-ai/actions/workflows/checks.yml) report Windows and Ubuntu results separately.
 
 ## Project layout
 

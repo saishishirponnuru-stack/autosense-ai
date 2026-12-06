@@ -1,4 +1,6 @@
-"""Each test owns a fresh app; the visitor shares its store, but not its cookies."""
+"""Async clients drive ASGI streams and cancellation on the app's loop, without a server.
+Each test owns a fresh app; the visitor shares its store, but not its cookies.
+"""
 
 from collections.abc import AsyncIterator
 

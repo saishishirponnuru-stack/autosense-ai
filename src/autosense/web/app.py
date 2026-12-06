@@ -105,6 +105,12 @@ def passive(s: Session) -> dict[str, object]:
     }
 
 
+def _single_header(req: Request, name: str) -> str | None:
+    """Fail closed on ambiguous credentials/keys instead of choosing the first value."""
+    values = req.headers.getlist(name)
+    return values[0] if len(values) == 1 else None
+
+
 def safe_uuid(value: object) -> UUID:
     try:
         return UUID(str(value))
@@ -433,7 +439,7 @@ def create_app(port: int = 8765) -> FastAPI:
         """Authenticate the write and canonicalize form/JSON inputs before reserving a key."""
         session: Session = req.state.session
         fields = await payload(req, api)
-        token = req.headers.get("x-csrf-token") if api else fields.pop("csrf", None)
+        token = _single_header(req, "x-csrf-token") if api else fields.pop("csrf", None)
         if (
             not isinstance(token, str)
             or not token.isascii()
@@ -442,7 +448,7 @@ def create_app(port: int = 8765) -> FastAPI:
             raise Problem(HTTPStatus.FORBIDDEN)
         if not api:
             req.state.form = fields
-        key = safe_uuid(req.headers.get("idempotency-key") if api else fields.pop("key", None))
+        key = safe_uuid(_single_header(req, "idempotency-key") if api else fields.pop("key", None))
         try:
             if simulation:
                 if not api:

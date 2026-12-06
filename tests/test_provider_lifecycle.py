@@ -115,6 +115,7 @@ async def test_external_cancellation_survives_cleanup(monkeypatch):
 
     pool = CountingTransport(never_returns, fail_close=True)
     monkeypatch.setattr(gemini.httpx, "AsyncHTTPTransport", lambda **_: pool)
+    # Wait for a real in-flight await: cancellation before entry would not exercise teardown.
     pending = asyncio.create_task(generate(gemini.GeminiProvider()))
     try:
         await asyncio.wait_for(entered.wait(), 5)
@@ -139,8 +140,11 @@ async def test_external_cancellation_survives_cleanup(monkeypatch):
 async def test_malformed_envelope_has_one_safe_schema_error(bad_fields):
     pool = CountingTransport(lambda _: httpx.Response(HTTPStatus.OK, json=success() | bad_fields))
     async with pool:
-        with pytest.raises(SchemaError):
+        with pytest.raises(SchemaError) as failure:
             await generate(gemini.GeminiProvider(pool))
+    assert failure.value.code == "SCHEMA"
+    assert "no decision issued" in str(failure.value)
+    assert failure.value.retryable is False
 
 
 async def test_prompt_refusal_does_not_log_provider_message(caplog):
@@ -148,8 +152,10 @@ async def test_prompt_refusal_does_not_log_provider_message(caplog):
         "promptFeedback": {"blockReason": "SAFETY", "blockReasonMessage": "private-feedback-marker"}
     }
     async with CountingTransport(lambda _: httpx.Response(HTTPStatus.OK, json=body)) as pool:
-        with pytest.raises(ProviderRefused):
+        with pytest.raises(ProviderRefused) as failure:
             await generate(gemini.GeminiProvider(pool))
+    assert failure.value.code == "PROVIDER_REFUSED"
+    assert "private-feedback-marker" not in str(failure.value)
     assert "private-feedback-marker" not in caplog.text
 
 

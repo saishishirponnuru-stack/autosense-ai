@@ -52,6 +52,7 @@ def audit(event, args):
 sys.addaudithook(audit)
 from autosense.cli import main
 assert main([]) == 0
+assert 'autosense.service' not in sys.modules and 'pydantic' not in sys.modules
 assert main(['--task','1','--offline']) == 0
 assert 'langchain_google_genai' not in sys.modules
 assert 'google.genai' not in sys.modules

@@ -205,3 +205,25 @@ def test_catalog_hit_skips_revalidation_for_unchanged_resources():
     hit = _validated_catalog.cache_info()
     assert hit.hits == warm.hits + 1
     assert hit.misses == warm.misses
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        (" plain words ", "plain words"),
+        ("Cafe\u0301", "Caf\u00e9"),
+        ("left\u00a0right", "left\u00a0right"),
+    ],
+)
+def test_plain_text_fast_path_and_unicode_normalization(text, expected):
+    from autosense.contracts import clean_text
+
+    assert clean_text(text) == expected
+
+
+@pytest.mark.parametrize("character", ["\x00", "\x7f", "\u200b", "\ue000"])
+def test_plain_text_still_rejects_control_format_and_private_characters(character):
+    from autosense.contracts import clean_text
+
+    with pytest.raises(ValueError, match="control characters"):
+        clean_text("before" + character + "after")

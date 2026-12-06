@@ -7,7 +7,14 @@ import pytest
 
 from autosense.service import assess
 
-from .support import ASSESSMENTS, ASYNC_MARKS, COMMERCE, SIMULATIONS, open_session
+from .support import (
+    ASSESSMENTS,
+    ASYNC_MARKS,
+    COMMERCE,
+    SIMULATIONS,
+    assert_public_error,
+    open_session,
+)
 
 pytestmark = ASYNC_MARKS
 
@@ -54,7 +61,12 @@ async def test_offline_assessment_views_match_owned_record(
     assert record["provenance"]["source"] == "OFFLINE_FIXTURE"
     assert (await client.get(location)).json() == record
     await open_session(visitor)
-    assert (await visitor.get(location)).status_code == HTTPStatus.NOT_FOUND
+    foreign = await visitor.get(location)
+    unknown = await visitor.get(f"/api/v1/records/{uuid4()}")
+    for denied in (foreign, unknown):
+        assert_public_error(denied, HTTPStatus.NOT_FOUND, "NOT_FOUND")
+        assert record["record_id"] not in denied.text
+    assert foreign.json()["message"] == unknown.json()["message"]
 
     page = await client.get(location.removeprefix("/api/v1"))
     assert page.status_code == HTTPStatus.OK
@@ -81,7 +93,8 @@ async def test_key_replays_original_assessment_but_not_changed_mode(
     conflict = await client.post(ASSESSMENTS, headers=headers, json=data | {"mode": "live"})
     assert original.status_code == HTTPStatus.CREATED
     assert replay.json() == original.json()
-    assert conflict.status_code == HTTPStatus.CONFLICT
+    assert_public_error(conflict, HTTPStatus.CONFLICT, "CONFLICT")
+    assert "request key was reused" in conflict.json()["message"]
 
 
 @pytest.fixture
@@ -108,6 +121,11 @@ async def test_export_selected_simulation(client, headers, parent_id):
     )
     assert response.status_code == HTTPStatus.CREATED
     assert response.json()["changed_hazards"] == ["duplicate_payment"]
+    comparison = response.json()
+    assert comparison["provenance"]["source"] == "POLICY_ONLY"
+    for decision in ("baseline", "revised"):
+        assert comparison[decision]["eligibility"] == "approval_required"
+        assert comparison[decision]["oversight"]["role"] == "financial_approver"
     export = response.headers["location"] + "/export"
     assert (await client.get(export, params={"format": "json"})).json()["record"] == response.json()
     assert (

@@ -2,6 +2,7 @@
 
 import asyncio
 from http import HTTPStatus
+from unittest.mock import AsyncMock
 
 import pytest
 from starlette.requests import Request
@@ -9,54 +10,82 @@ from starlette.requests import Request
 from autosense.web.app import payload
 from autosense.web.session import Problem
 
-from .support import ASSESSMENTS, ASYNC_MARKS, COMMERCE, ORIGIN
+from .support import ASSESSMENTS, ASYNC_MARKS, COMMERCE, ORIGIN, assert_public_error
 
 pytestmark = ASYNC_MARKS
 
 
 @pytest.mark.parametrize(
-    ("overrides", "status"),
+    ("overrides", "status", "code"),
     [
-        ({"origin": "http://elsewhere.invalid"}, HTTPStatus.FORBIDDEN),
-        ({"origin": "null"}, HTTPStatus.FORBIDDEN),
-        ({"x-csrf-token": "wrong"}, HTTPStatus.FORBIDDEN),
-        ({"idempotency-key": "bad"}, HTTPStatus.UNPROCESSABLE_ENTITY),
-        ({"host": "elsewhere.invalid"}, HTTPStatus.BAD_REQUEST),
+        ({"origin": "http://elsewhere.invalid"}, HTTPStatus.FORBIDDEN, "FORBIDDEN"),
+        ({"origin": "null"}, HTTPStatus.FORBIDDEN, "FORBIDDEN"),
+        ({"x-csrf-token": "wrong"}, HTTPStatus.FORBIDDEN, "FORBIDDEN"),
+        ({"idempotency-key": "bad"}, HTTPStatus.UNPROCESSABLE_ENTITY, "INPUT"),
+        ({"host": "elsewhere.invalid"}, HTTPStatus.BAD_REQUEST, "BAD_REQUEST"),
     ],
 )
-async def test_request_headers_are_bound_to_workspace(client, headers, overrides, status):
+async def test_request_headers_are_bound_to_workspace(client, headers, overrides, status, code):
     response = await client.post(ASSESSMENTS, json=COMMERCE, headers=headers | overrides)
-    assert response.status_code == status
+    assert_public_error(response, status, code)
 
 
 @pytest.mark.parametrize(
-    ("body", "media_type", "status"),
+    ("body", "media_type", "status", "code"),
     [
-        (b"x" * 8193, "application/json", HTTPStatus.REQUEST_ENTITY_TOO_LARGE),
-        (b"{", "application/json", HTTPStatus.BAD_REQUEST),
-        (b"{}", "text/plain", HTTPStatus.UNSUPPORTED_MEDIA_TYPE),
+        (b"x" * 8193, "application/json", HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "TOO_LARGE"),
+        (b"{", "application/json", HTTPStatus.BAD_REQUEST, "BAD_REQUEST"),
+        (b"{}", "text/plain", HTTPStatus.UNSUPPORTED_MEDIA_TYPE, "MEDIA_TYPE"),
     ],
     ids=["oversize", "malformed-json", "wrong-media-type"],
 )
-async def test_invalid_body_rejected(client, headers, body, media_type, status):
+async def test_invalid_body_rejected(client, headers, body, media_type, status, code):
     response = await client.post(
         ASSESSMENTS, content=body, headers=headers | {"content-type": media_type}
     )
-    assert response.status_code == status
+    assert_public_error(response, status, code)
 
 
 @pytest.mark.parametrize(
-    ("change", "status"),
+    ("change", "status", "code"),
     [
-        ({"scenario_id": "clinical-draft"}, HTTPStatus.UNPROCESSABLE_ENTITY),
-        ({"override": "no"}, HTTPStatus.UNPROCESSABLE_ENTITY),
-        ({"mode": "live"}, HTTPStatus.SERVICE_UNAVAILABLE),
+        ({"scenario_id": "clinical-draft"}, HTTPStatus.UNPROCESSABLE_ENTITY, "INPUT"),
+        ({"override": "no"}, HTTPStatus.UNPROCESSABLE_ENTITY, "INPUT"),
+        ({"mode": "live"}, HTTPStatus.SERVICE_UNAVAILABLE, "CONFIG"),
     ],
     ids=["mismatched-domain", "unknown-field", "unconfigured-live"],
 )
-async def test_invalid_assessment_does_not_generate(client, headers, change, status):
+async def test_invalid_assessment_does_not_generate(
+    client, headers, change, status, code, monkeypatch
+):
+    generate = AsyncMock()
+    monkeypatch.setattr("autosense.gemini.GeminiProvider.generate", generate)
     response = await client.post(ASSESSMENTS, json=COMMERCE | change, headers=headers)
-    assert response.status_code == status
+    assert_public_error(response, status, code)
+    generate.assert_not_awaited()
+    assert "No assessments in this session." in (await client.get("/")).text
+    if code == "CONFIG":
+        assert "requires GOOGLE_API_KEY or GEMINI_API_KEY" in response.json()["message"]
+        assert response.json()["performance"]["attempts"] == 0
+        assert response.json()["provenance"]["source"] == "FAILED_LIVE_ATTEMPT"
+
+
+@pytest.mark.parametrize(
+    ("header", "status", "code"),
+    [
+        ("x-csrf-token", HTTPStatus.FORBIDDEN, "FORBIDDEN"),
+        ("idempotency-key", HTTPStatus.UNPROCESSABLE_ENTITY, "INPUT"),
+    ],
+)
+async def test_duplicate_security_headers_are_not_first_value_wins(
+    client, headers, header, status, code, monkeypatch
+):
+    assess = AsyncMock()
+    monkeypatch.setattr("autosense.web.app.assess", assess)
+    ambiguous = [*headers.items(), (header, "second-value")]
+    response = await client.post(ASSESSMENTS, json=COMMERCE, headers=ambiguous)
+    assert_public_error(response, status, code)
+    assess.assert_not_awaited()
 
 
 @pytest.fixture
@@ -68,8 +97,10 @@ async def test_form_redirect_includes_protection_headers(client, form_tokens):
     response = await client.post("/studio", data=form_tokens | COMMERCE, headers={"origin": ORIGIN})
     assert response.status_code == HTTPStatus.SEE_OTHER
     assert response.headers["location"].startswith("/records/")
-    for name in ("Content-Security-Policy", "X-Content-Type-Options", "Cache-Control"):
-        assert name in response.headers
+    assert "frame-ancestors 'none'" in response.headers["content-security-policy"]
+    assert "form-action 'self'" in response.headers["content-security-policy"]
+    assert response.headers["x-content-type-options"] == "nosniff"
+    assert response.headers["cache-control"] == "no-store"
 
 
 async def test_invalid_studio_form_preserves_safe_scenario(client, form_tokens):
@@ -100,6 +131,7 @@ async def test_invalid_lab_form_preserves_only_compatible_controls(client, form_
 
 
 async def test_incomplete_stream_expires(client, headers, monkeypatch):
+    # Yield once, then leave the read pending so the application deadline cancels it.
     async def stalled_body():
         yield b"x" * 4096
         await asyncio.Event().wait()
@@ -108,10 +140,13 @@ async def test_incomplete_stream_expires(client, headers, monkeypatch):
     response = await client.post(
         ASSESSMENTS, headers=headers | {"content-type": "application/json"}, content=stalled_body()
     )
-    assert response.status_code == HTTPStatus.REQUEST_TIMEOUT
+    assert_public_error(response, HTTPStatus.REQUEST_TIMEOUT, "READ_TIMEOUT")
+    assert "timed out" in response.json()["message"]
+    assert response.json()["retryable"] is False
 
 
 async def test_chunked_body_limit_does_not_depend_on_declared_length(client, headers):
+    # An async iterator omits Content-Length: the second chunk must hit the streaming bound.
     async def chunks():
         yield b"x" * 4096
         yield b"x" * 4097
@@ -119,7 +154,7 @@ async def test_chunked_body_limit_does_not_depend_on_declared_length(client, hea
     response = await client.post(
         ASSESSMENTS, headers=headers | {"content-type": "application/json"}, content=chunks()
     )
-    assert response.status_code == HTTPStatus.REQUEST_ENTITY_TOO_LARGE
+    assert_public_error(response, HTTPStatus.REQUEST_ENTITY_TOO_LARGE, "TOO_LARGE")
 
 
 @pytest.mark.parametrize(

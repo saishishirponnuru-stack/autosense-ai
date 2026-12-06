@@ -33,7 +33,11 @@ type EvidenceID = Annotated[str, StringConstraints(pattern=r"^[A-Z][A-Z0-9]{0,47
 
 
 def clean_text(value: str) -> str:
-    if any(unicodedata.category(char).startswith("C") for char in value):
+    # Printable ASCII cannot contain a Unicode category-C character. For everything
+    # else retain the category check (some legitimate Unicode spaces are not printable).
+    if not (value.isascii() and value.isprintable()) and any(
+        unicodedata.category(char).startswith("C") for char in value
+    ):
         raise ValueError("control characters are not supported")
     value = unicodedata.normalize("NFC", value).strip()
     if not value or re.search(r"[<>]|https?://|www\.", value, re.I):

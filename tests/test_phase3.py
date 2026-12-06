@@ -242,14 +242,16 @@ def test_verification_resists_rehashed_tampering():
 
 
 def test_partial_and_permanent_failures(monkeypatch):
-    real = cli.assess
+    from autosense import service
+
+    real = service.assess
 
     async def partial(req):
         if req.task == 2:
             raise SchemaError()
         return await real(req)
 
-    monkeypatch.setattr(cli, "assess", partial)
+    monkeypatch.setattr(service, "assess", partial)
     assert cli.main(["--all", "--offline"]) == 6
     first = next(Path("outputs/runs").iterdir())
     assert [
@@ -264,7 +266,7 @@ def test_partial_and_permanent_failures(monkeypatch):
         calls.append(req.task)
         raise ProviderAuth()
 
-    monkeypatch.setattr(cli, "assess", permanent)
+    monkeypatch.setattr(service, "assess", permanent)
     assert cli.main(["--all", "--live"]) == 6 and calls == [1]
     second = next(p for p in Path("outputs/runs").iterdir() if p != first)
     assert [

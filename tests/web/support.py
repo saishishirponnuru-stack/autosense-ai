@@ -3,7 +3,7 @@
 import re
 import sys
 from http import HTTPStatus
-from uuid import uuid4
+from uuid import UUID, uuid4
 
 import httpx
 import pytest
@@ -25,3 +25,15 @@ async def open_session(client: httpx.AsyncClient, path: str = "/") -> dict[str, 
     token = re.search(r'name="csrf-token" content="([^"]+)', page.text)
     assert token, "A new workspace needs a CSRF token for its forms"
     return {"origin": ORIGIN, "x-csrf-token": token[1], "idempotency-key": str(uuid4())}
+
+
+def assert_public_error(response: httpx.Response, status: HTTPStatus, code: str) -> None:
+    """Check the client's recovery contract, not just transport-level rejection."""
+    assert response.status_code == status
+    assert response.headers["content-type"].startswith("application/json")
+    error = response.json()
+    assert error["code"] == code
+    assert UUID(error["error_id"]).version == 4
+    assert error["message"]
+    assert "location" not in response.headers
+    assert response.headers["cache-control"] == "no-store"
